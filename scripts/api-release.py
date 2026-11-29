@@ -25,6 +25,8 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from release_artifacts import jdbc_classes
 SCHEMAS = "('access','expense_budget','expenses','budget','savings_goals','monthly_surplus','api_version')"
 SNAPSHOT = f"""
 SELECT json_build_object('schema', json_build_object(
@@ -194,7 +196,7 @@ class Guard:
         self.url = os.environ.get('DB_URL', 'jdbc:postgresql://localhost:5432/tnbp')
         if 'applicationname=' in self.url.lower() and getattr(args, 'action', None) != 'supervise': raise RuntimeError('DB_URL darf keine fremde Instanzidentität enthalten.')
         forbidden = [name for name in os.environ if name.startswith(('SPRING_DATASOURCE_', 'SPRING_FLYWAY_', 'SPRING_CONFIG_'))
-                     or name in ('SPRING_APPLICATION_JSON', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS')]
+                     or name in ('SPRING_APPLICATION_JSON', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', 'JDK_JAVAC_OPTIONS', '_JAVA_OPTIONS')]
         if forbidden: raise RuntimeError('Abweichende Spring-/JVM-Datenbankkonfiguration ist ausgeschlossen: ' + ', '.join(sorted(forbidden)))
         if os.environ.get('DB_ADMIN_USER', 'tnbp_admin') in self.roles:
             raise RuntimeError('Administrativer Zugang muss von Laufzeit und Migration getrennt sein.')
@@ -349,7 +351,9 @@ class Guard:
         environment['RELEASE_DB_URL'] = url
         environment.setdefault('DB_ADMIN_USER', 'tnbp_admin')
         if not environment.get('DB_ADMIN_PASSWORD'): raise RuntimeError('Geschützter administrativer Datenbankzugang fehlt.')
-        return subprocess.Popen([java(), '--class-path', str(driver), str(ROOT / 'scripts/ApiReleaseDatabase.java'), 'session'],
+        compiler = str(Path(java()).with_name('javac')) if Path(java()).is_absolute() else 'javac'
+        classes = jdbc_classes(ROOT / '.cache/release-artifacts', ROOT / 'scripts/ApiReleaseDatabase.java', java(), compiler)
+        return subprocess.Popen([java(), '--class-path', os.pathsep.join((str(driver), str(classes))), 'ApiReleaseDatabase', 'session'],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=environment)
 
     def sql(self, sql):

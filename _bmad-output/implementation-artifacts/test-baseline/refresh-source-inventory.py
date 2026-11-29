@@ -263,6 +263,7 @@ for case_id, observed in runpy.run_path(str(HERE / 'semantic-scenarios.py'))['is
                     'replacement_evidence': 'Passed Vitest report; retained browser boundaries; individual DTO reductions recorded in browser-reduction.json',
                     'semantic_scenario': reviewed['scenarios'], 'discovery_status': 'Successful Angular/Vitest JSON execution; exact names and source hashes reviewed'})
 
+entries = runpy.run_path(str(HERE / 'semantic-scenarios.py'))['apply_source_aliases'](MANIFEST, entries)
 ids = [entry['id'] for entry in entries]
 assert len(set(ids)) == len(ids), 'unstable/duplicate identifiers'
 # Fail closed on new/deleted variants or changed fixtures: no auto-mapping.
@@ -298,6 +299,11 @@ for entry in entries:
         entry['requirement' if key == 'requirements' else key] = reviewed[key]
     entry['semantic_scenario'] = reviewed['scenarios']
     entry['canonical_scenarios'] = reviewed['canonical_scenarios']
+    if 'replacement_evidence' in reviewed:
+        entry['replacement_evidence'] = reviewed['replacement_evidence']
+    if entry['id'].startswith('BE:') and 'story_5_4_integration_setup' in MANIFEST:
+        assignment = MANIFEST['story_5_4_integration_setup']['execution_assignment_by_class'][entry['class']]
+        entry['execution_paths'].append('ci:' + assignment['job'] + '/' + assignment['plugin'])
     if entry['id'].startswith('FE:month-summary.spec.ts:') and retired_browser_scenarios.intersection(entry['canonical_scenarios']):
         entry['replacement_evidence'] = 'Nine DTO-only variants replaced after old/new success; original IDs retained as historical references; see story-5-3/browser-reduction.json; null/network/retry browser path retained'
 runpy.run_path(str(HERE / 'semantic-scenarios.py'))['validate'](MANIFEST)
@@ -370,7 +376,7 @@ for entry in entries:
             bindings = {scope[2]: value for scope, value in zip(active, values)}
             identity = entry['id'] + ':' + digest(json.dumps(bindings, sort_keys=True) + expression)
             observations.append({'id': 'OBS:' + identity, 'source_case': entry['id'],
-                'primary_scenario_ref': next((sid for sid in entry['semantic_scenario'] if MANIFEST['scenarios'][sid]['input_state'].get('loop_bindings') == bindings), entry['semantic_scenario'][0]),
+                'primary_scenario_ref': next((sid for sid in entry['semantic_scenario'] if MANIFEST['scenarios'][sid]['input_state'].get('loop_bindings') == bindings), entry['semantic_scenario'][0] if entry['semantic_scenario'] else None),
                 'input_state': {'parameter_variant': entry['variant'], 'loop_bindings': bindings,
                                 'fixture': entry['path'] + '#' + entry['method']},
                 'observation': expression, 'requirement': entry['requirement'],

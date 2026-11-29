@@ -22,6 +22,42 @@ class BaselineTest(unittest.TestCase):
                 baseline.main(['--output', str(output), '--cache-note', 'test'])
             self.assertFalse(output.exists())
 
+    def test_ci_backend_commands_partition_all_current_invocations_once(self):
+        import fnmatch
+        import shlex
+        import xml.etree.ElementTree as ET
+        import re
+        workflow = (baseline.ROOT / '.github/workflows/ci.yml').read_text()
+        commands = [shlex.split(line.split('- run: ', 1)[1]) for line in workflow.splitlines()
+                    if '- run: ./backend/mvnw ' in line]
+        self.assertEqual(len(commands), 2)
+        expected = baseline.expected_backend_tests()
+        actual = baseline.Counter()
+        for index, command in enumerate(commands):
+            skip_units = '-DskipUnitTests=true' in command
+            self.assertEqual(skip_units, index == 1)
+            if not skip_units:
+                actual.update({('surefire', *case): count for case, count in expected['surefire'].items()})
+            filters = next(value.split('=', 1)[1].split(',') for value in command if value.startswith('-Dit.test='))
+            includes = [value for value in filters if not value.startswith('!')]
+            excludes = [value[1:] for value in filters if value.startswith('!')]
+            for case, count in expected['failsafe'].items():
+                name = case[0].rsplit('.', 1)[-1]
+                if any(fnmatch.fnmatchcase(name, pattern) for pattern in includes) and not any(fnmatch.fnmatchcase(name, pattern) for pattern in excludes):
+                    actual[('failsafe', *case)] += count
+        intended = baseline.Counter({(kind, *case): count for kind, cases in expected.items() for case, count in cases.items()})
+        self.assertEqual(actual, intended)
+        pom = ET.parse(baseline.ROOT / 'backend/pom.xml')
+        namespace = {'m': 'http://maven.apache.org/POM/4.0.0'}
+        plugins = pom.findall('./m:build/m:plugins/m:plugin', namespace)
+        sure = next(plugin for plugin in plugins if plugin.find('m:artifactId', namespace).text == 'maven-surefire-plugin')
+        fail = next(plugin for plugin in plugins if plugin.find('m:artifactId', namespace).text == 'maven-failsafe-plugin')
+        self.assertEqual(sure.find('m:configuration/m:skipTests', namespace).text, '${skipUnitTests}')
+        self.assertIsNone(fail.find('m:configuration/m:skipTests', namespace))
+        cleanup = [case for case in expected['failsafe'] if case[0].endswith('.MonthlyAutomationE2eServerTest')]
+        self.assertTrue(cleanup)
+        self.assertIn('.cache/release-artifacts', baseline.CLEAN_PATHS)
+
     def test_backend_reports_are_cleared_without_removing_compiled_classes(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(baseline, 'ROOT', Path(tmp)):
             target = Path(tmp, 'backend/target')
@@ -199,36 +235,37 @@ class BaselineTest(unittest.TestCase):
 
     def test_untracked_executable_is_preserved_and_drift_invalidates_run(self):
         import json
-        with tempfile.TemporaryDirectory() as tmp, patch.object(baseline, 'ROOT', Path(tmp)):
-            source = Path(tmp, 'scripts/new-runtime.py')
-            source.parent.mkdir()
-            source.write_text('initial runtime')
-            source.chmod(0o755)
-            old_evidence = Path(tmp, 'historical.json')
-            old_evidence.write_text('unaltered raw evidence')
-            output = Path(tmp, 'new-evidence')
-            def mutate(*args):
-                source.write_text('changed runtime')
-                return 0
-            with patch.object(baseline, 'GROUPS', (('python', ['fixture']),)), \
-                 patch.object(baseline, 'preflight', return_value=([], {})), \
-                 patch.object(baseline, 'revision', return_value={}), \
-                 patch.object(baseline, 'capture', return_value='fixture-head'), \
-                 patch.object(baseline.subprocess, 'check_output', return_value=b''), \
-                 patch.object(baseline, 'runtime_file_paths', return_value=({'scripts/new-runtime.py'}, {'scripts/new-runtime.py'})), \
-                 patch.object(baseline, 'resources', side_effect=[{'boundary': 0}, {'boundary': 1}, {'boundary': 2}]), \
-                 patch.object(baseline, 'execute_group', side_effect=mutate):
-                self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)
-            data = json.loads((output / 'results.json').read_text())
-            self.assertFalse(data['runs'][0]['input_identity_valid'])
-            self.assertEqual(data['runs'][0]['status'], 'failed')
-            self.assertEqual(data['runs'][0]['resources_before'], {'boundary': 1})
-            self.assertEqual(data['runs'][0]['resources_after'], {'boundary': 2})
-            saved = output / 'untracked-runtime-inputs/scripts/new-runtime.py'
-            self.assertEqual(saved.read_text(), 'initial runtime')
-            self.assertEqual(saved.stat().st_mode & 0o777, 0o755)
-            self.assertEqual(old_evidence.read_text(), 'unaltered raw evidence')
-            self.assertIsNone(data['summary']['median_seconds'])
+        for relative in ('scripts/new-runtime.py', '_bmad-output/implementation-artifacts/test-baseline/semantic-scenarios.py'):
+            with tempfile.TemporaryDirectory() as tmp, patch.object(baseline, 'ROOT', Path(tmp)):
+                source = Path(tmp, relative)
+                source.parent.mkdir(parents=True)
+                source.write_text('initial runtime')
+                source.chmod(0o755)
+                old_evidence = Path(tmp, 'historical.json')
+                old_evidence.write_text('unaltered raw evidence')
+                output = Path(tmp, 'new-evidence')
+                def mutate(*args):
+                    source.write_text('changed runtime')
+                    return 0
+                with patch.object(baseline, 'GROUPS', (('python', ['fixture']),)), \
+                     patch.object(baseline, 'preflight', return_value=([], {})), \
+                     patch.object(baseline, 'revision', return_value={}), \
+                     patch.object(baseline, 'capture', return_value='fixture-head'), \
+                     patch.object(baseline.subprocess, 'check_output', return_value=b''), \
+                     patch.object(baseline, 'runtime_file_paths', return_value=({relative}, {relative})), \
+                     patch.object(baseline, 'resources', side_effect=[{'boundary': 0}, {'boundary': 1}, {'boundary': 2}]), \
+                     patch.object(baseline, 'execute_group', side_effect=mutate):
+                    self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)
+                data = json.loads((output / 'results.json').read_text())
+                self.assertFalse(data['runs'][0]['input_identity_valid'])
+                self.assertEqual(data['runs'][0]['status'], 'failed')
+                self.assertEqual(data['runs'][0]['resources_before'], {'boundary': 1})
+                self.assertEqual(data['runs'][0]['resources_after'], {'boundary': 2})
+                saved = output / 'untracked-runtime-inputs' / relative
+                self.assertEqual(saved.read_text(), 'initial runtime')
+                self.assertEqual(saved.stat().st_mode & 0o777, 0o755)
+                self.assertEqual(old_evidence.read_text(), 'unaltered raw evidence')
+                self.assertIsNone(data['summary']['median_seconds'])
 
     def test_invalid_report_or_input_guard_cannot_contribute_to_median(self):
         invalid_report = run()
@@ -466,3 +503,23 @@ raise SystemExit(m.main(['--output',{str(output)!r},'--cache-note','fixture']))
             self.assertTrue(data['runs'][0]['groups'][0]['interrupted'])
             self.assertEqual(data['runs'][0]['groups'][0]['exit_code'], 143)
             self.assertIsNone(data['summary']['median_seconds'])
+
+    def test_unit_only_skip_preserves_standard_maven_skip_default(self):
+        import xml.etree.ElementTree as ET
+        ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+        pom = ET.parse(baseline.ROOT / 'backend/pom.xml')
+        properties = pom.find('m:properties', ns)
+        self.assertEqual(properties.find('m:skipTests', ns).text, 'false')
+        self.assertEqual(properties.find('m:skipUnitTests', ns).text, '${skipTests}')
+
+    def test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases(self):
+        import runpy
+        apply = runpy.run_path(str(baseline.ROOT / '_bmad-output/implementation-artifacts/test-baseline/semantic-scenarios.py'))['apply_source_aliases']
+        manifest = {'cases': {'historical': {}, 'plain': {}}, 'source_case_aliases': {'renamed': 'historical'}}
+        entries = [{'id': 'renamed'}, {'id': 'plain'}]
+        self.assertEqual(apply(manifest, entries), [{'id': 'historical', 'actual_source_id': 'renamed'}, {'id': 'plain'}])
+        for aliases in ({'missing': 'historical'}, {'renamed': 'unknown'}, {'renamed': 'historical', 'plain': 'historical'}):
+            with self.subTest(aliases=aliases), self.assertRaises(ValueError):
+                apply({**manifest, 'source_case_aliases': aliases}, entries)
+        with self.assertRaises(ValueError):
+            apply(manifest, [*entries, {'id': 'historical'}])

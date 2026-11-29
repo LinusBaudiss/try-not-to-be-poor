@@ -10,10 +10,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Reale Konkurrenzfälle: getrennte 0700-Verzeichnisse, ein tatsächliches DB-Ziel. */
+@org.junit.jupiter.api.extension.ExtendWith(ReleaseTransitionIT.Cleanup.class)
 class AdministrativeSerializationIT {
     record Child(Process process, Path log) {
         Result finish() throws Exception {
-            assertThat(process.waitFor(90,TimeUnit.SECONDS)).as(log.toString()).isTrue();
+            assertThat(completed(process,90)).as(log.toString()).isTrue();
             return new Result(process.exitValue(),Files.readString(log));
         }
     }
@@ -22,7 +23,8 @@ class AdministrativeSerializationIT {
         var args=new ArrayList<>(List.of("python3","-c",driver)); args.addAll(normal.command().subList(1,normal.command().size()));
         Path log=Files.createTempFile(run.folder,"concurrent-",".log");
         var builder=new ProcessBuilder(args).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
-        builder.environment().putAll(normal.environment()); return new Child(builder.start(),log);
+        builder.environment().putAll(normal.environment());
+        var child = builder.start(); run.children.add(child); return new Child(child,log);
     }
     static String pauseBefore(String method,Path folder) {
         return """
@@ -174,7 +176,7 @@ class AdministrativeSerializationIT {
                 """.replace("__ORIGIN__",run.origin).replace("__FOLDER__",run.folder.toString());
             Path log=run.folder.resolve("failed-static-transition.log");
             var builder=new ProcessBuilder("python3","-c",driver,ROOT.resolve("scripts/e2e-transition.py").toString()).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
-            var child=builder.start();assertThat(child.waitFor(90,TimeUnit.SECONDS)).as(Files.readString(log)).isTrue();
+            var child=builder.start();run.children.add(child);assertThat(completed(child,90)).as(Files.readString(log)).isTrue();
             assertThat(child.exitValue()).as(Files.readString(log)).isNotZero();assertThat(Files.readString(log)).contains("IsADirectoryError");
             var record=JSON.readValue(Files.readString(run.folder.resolve("instance.json")),Map.class);
             assertThat(record.get("stopped")).as(Files.readString(run.folder.resolve("retired-api.log"))).isEqualTo(true);assertThat(record.get("containment_stopped")).isEqualTo(true);
@@ -253,9 +255,9 @@ class AdministrativeSerializationIT {
             run.process.destroy();
             await(() -> Files.exists(run.folder.resolve("cleanup-entered")));
             var signal=new ProcessBuilder("kill","-TERM",Long.toString(run.process.pid())).start();
-            assertThat(signal.waitFor(5,TimeUnit.SECONDS)).isTrue();assertThat(signal.exitValue()).isZero();
+            assertThat(completed(signal,5)).isTrue();assertThat(signal.exitValue()).isZero();
             Files.createFile(run.folder.resolve("continue-cleanup"));
-            assertThat(run.process.waitFor(20,TimeUnit.SECONDS)).as(run.readLog()).isTrue();
+            assertThat(completed(run.process,20)).as(run.readLog()).isTrue();
             assertThat(run.process.exitValue()).as(run.readLog()).isEqualTo(130);
             assertThat(db.admin.queryForObject("SELECT active FROM api_version.lifecycle",Boolean.class)).as(run.readLog()).isFalse();
             assertThat(JSON.readValue(Files.readString(run.folder.resolve("instance.json")),Map.class).get("stopped")).isEqualTo(true);
@@ -305,7 +307,7 @@ class AdministrativeSerializationIT {
             var killed=spawn(first,driver,"start",migrating);
             await(() -> Files.exists(first.folder.resolve("migration-child")));
             long migration=Long.parseLong(Files.readString(first.folder.resolve("migration-child")));
-            killed.process().destroyForcibly();assertThat(killed.process().waitFor(10,TimeUnit.SECONDS)).isTrue();
+            killed.process().destroyForcibly();assertThat(completed(killed.process(),10)).isTrue();
             String observer="""
                 import runpy,sys
                 m=runpy.run_path(sys.argv[1]);G=m['Guard'];original=G.bind_database
@@ -326,7 +328,7 @@ class AdministrativeSerializationIT {
             assertThat(Files.exists(first.folder.resolve("instance.json"))).isFalse();
             } finally {
                 if(!Files.exists(first.folder.resolve("continue-admin"))) Files.createFile(first.folder.resolve("continue-admin"));
-                if(!waiting.process().waitFor(30,TimeUnit.SECONDS)) waiting.process().destroyForcibly();
+                completed(waiting.process(),30);
             }
         }
     }

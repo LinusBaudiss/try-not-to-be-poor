@@ -1,5 +1,5 @@
 {
-  "source_cases": 1106,
+  "source_cases": 1134,
   "source_groups": 1944,
   "canonical_scenarios": 1635,
   "inner_browser_loops": 99,
@@ -36,5 +36,262 @@
       }
     }
   },
-  "cross_source_groups": 383
+  "cross_source_groups": 383,
+  "story_5_4_integration_setup": {
+    "status": "Lokale Abschlussserie bestanden. GitHub-CI noch offen.",
+    "scope": "Only immutable build artifacts and execution assignment changed. All 79 real process/PostgreSQL cases and every historical canonical scenario ID remain. No product case removed.",
+    "source_sha256": {
+      "scripts/build-reference-release.sh": "4e3f7b771a34895bd49b273ee31a5285422b52119102bff1715980e58fc8c32f",
+      "scripts/release_artifacts.py": "cb1068307b05a7ed954f5c2792ba28c62e3ab65cfd324df9fb8f45e0b624c286",
+      "scripts/api-release.py": "29da549bd642c9735e257653577f49890a80f042803f48cd7099c6dabab5000d",
+      "scripts/ApiReleaseDatabase.java": "0a2c0af4697f4f17c4fd48de032ea9e293d924d18a18d8ddde3dd57282a70228",
+      "scripts/tests/test_reference_release.py": "2bfb2aaeb91b3cd9682cf766ec45b24b2ad529c0406aaa1a752a57dfbcbdf2f4",
+      "scripts/tests/test_release_artifacts.py": "9b9d587cb411338405a4fa71318fcdeea0a0799f1a484e2cbf03f05928fb3ce0",
+      "scripts/tests/test_test_baseline.py": "d25b58087b558504af3341acfd6d1d8a75dd85b28e7eaade222d08f3339c1a84",
+      "scripts/test-baseline.py": "26816d2cc899b53dd36bd7d28304b1ff008322466522c43e3af8d273eb235de2",
+      "backend/pom.xml": "05b46693d31d1cc28d184b58cf9884b12bbb48f623f1ebaed21ba09e7c44f65f",
+      ".github/workflows/ci.yml": "3f1c1e786944179bd53e41e6fde2c68a4324b58d885fcd8bb68388ab2f73b05c",
+      "backend/src/test/java/de/linus/tnbp/versions/ReleaseTransitionIT.java": "70b16503fec322cc636fa2f0acbaa8065ee94e2c30e12a49a01c36ba35f510a9",
+      "backend/src/test/java/de/linus/tnbp/versions/AdministrativeSerializationIT.java": "6b16e2b4c0e3a264c6aa10234f19656f4e40eb7f5c07384f954518a90467e33d",
+      "backend/src/test/java/de/linus/tnbp/versions/ReleaseFixtureCleanupIT.java": "1a55c7abd94bab266aeb9718c674e1805d3320db75c27dba671c53fd792437a5",
+      "_bmad-output/implementation-artifacts/test-baseline/semantic-scenarios.py": "aa18313380cfcedc6bce9d016cd2121ed38cc815f406828d0d8703690e925e37",
+      "_bmad-output/implementation-artifacts/test-baseline/refresh-source-inventory.py": "021c549f9dd7c2fcbf1239f1a3957715854f7acda2036ba000a408ae569ac19a",
+      "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySelectionIT.java": "00f012c8bfb30f5d344ad0a2a6e9654d79997b66ab90bd14a8330a9d2fcdd7f2"
+    },
+    "ci_assignment": {
+      "backend": "all Surefire plus Failsafe *IT and MonthlyAutomationE2eServerTest except four retirement classes",
+      "backend-retirement": "ApiVersionStateIT, ApiRetirementIT, ReleaseTransitionIT, AdministrativeSerializationIT; Surefire alone skipped"
+    },
+    "auxiliary_python_cases": {
+      "before": 44,
+      "current": 69,
+      "additional": 25,
+      "business_denominator_effect": 0,
+      "classification": "tool/infrastructure; supplementary to historical semantic inventory",
+      "additional_fixtures": [
+        "PY:test_reference_release:ReferenceReleaseTest#test_cold_dependency_download_is_published_under_final_key_without_rebuild",
+        "PY:test_reference_release:ReferenceReleaseTest#test_contract_changed_during_build_never_publishes",
+        "PY:test_reference_release:ReferenceReleaseTest#test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency",
+        "PY:test_reference_release:ReferenceReleaseTest#test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper",
+        "PY:test_reference_release:ReferenceReleaseTest#test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths",
+        "PY:test_reference_release:ReferenceReleaseTest#test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks",
+        "PY:test_reference_release:ReferenceReleaseTest#test_real_historical_maven_reports_java_home_configuration_and_effective_repository",
+        "PY:test_reference_release:ReferenceReleaseTest#test_relative_configuration_and_repository_keep_project_working_directory",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_identical_inputs_reuse_verified_immutable_bytes",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_each_source_revision_contract_tool_configuration_or_option_change_invalidates",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_modified_missing_extra_or_unsafe_entries_fail_closed",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_unsafe_root_lock_and_symlink_parent_are_rejected",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_build_failure_never_publishes_partial_and_retry_rebuilds",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_parallel_callers_publish_one_complete_build",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_lock_wait_is_bounded",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_failed_compilation_does_not_publish",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_sigterm_cleans_partial_build_and_releases_lock",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_wrong_owner_and_unsafe_builder_outputs_are_rejected",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_guard_rejects_ambient_compiler_options_without_exposing_values",
+        "PY:test_test_baseline:BaselineTest#test_ci_backend_commands_partition_all_current_invocations_once",
+        "PY:test_test_baseline:BaselineTest#test_unit_only_skip_preserves_standard_maven_skip_default",
+        "PY:test_test_baseline:BaselineTest#test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases",
+        "PY:test_reference_release:ReferenceReleaseTest#test_maven_retry_timestamps_are_outputs_and_do_not_poison_cache"
+      ]
+    },
+    "source_aliases": {
+      "scripts/tests/test_reference_release.py#ReferenceReleaseTest.test_every_result_is_fresh_even_if_a_previous_cache_was_changed": "scripts/tests/test_reference_release.py#ReferenceReleaseTest.test_identical_inputs_reuse_and_manipulated_artifact_is_rejected"
+    },
+    "evidence": "_bmad-output/implementation-artifacts/story-5-4-testnachweise.md",
+    "auxiliary_backend_cases": {
+      "additional": 3,
+      "classification": "tool/infrastructure",
+      "business_denominator_effect": 0,
+      "fixtures": [
+        "BE:ReleaseFixtureCleanupIT#cleanupBearbeitetWeitereKinderTrotzVorherigerFehler",
+        "BE:ReleaseFixtureCleanupIT#timeoutBeendetUndReaptDasAbsichtlichBlockierteKind",
+        "BE:ReleaseFixtureCleanupIT#timeoutBeendetAuchDieTatsaechlicheNachkommenschaft"
+      ]
+    },
+    "source_delta_proof": "review1-evidence.tar.gz: aktualisierte vollständige Prüfserie. Danach ausschließlich Java-25-Setup und vollständiger Checkout im Python-CI-Job ergänzt.",
+    "auxiliary_case_ids": [
+      "BE:ReleaseFixtureCleanupIT#cleanupBearbeitetWeitereKinderTrotzVorherigerFehler",
+      "BE:ReleaseFixtureCleanupIT#timeoutBeendetUndReaptDasAbsichtlichBlockierteKind",
+      "BE:ReleaseFixtureCleanupIT#timeoutBeendetAuchDieTatsaechlicheNachkommenschaft",
+      "PY:test_reference_release:ReferenceReleaseTest#test_cold_dependency_download_is_published_under_final_key_without_rebuild",
+      "PY:test_reference_release:ReferenceReleaseTest#test_contract_changed_during_build_never_publishes",
+      "PY:test_reference_release:ReferenceReleaseTest#test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency",
+      "PY:test_reference_release:ReferenceReleaseTest#test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper",
+      "PY:test_reference_release:ReferenceReleaseTest#test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths",
+      "PY:test_reference_release:ReferenceReleaseTest#test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks",
+      "PY:test_reference_release:ReferenceReleaseTest#test_real_historical_maven_reports_java_home_configuration_and_effective_repository",
+      "PY:test_reference_release:ReferenceReleaseTest#test_relative_configuration_and_repository_keep_project_working_directory",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_identical_inputs_reuse_verified_immutable_bytes",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_each_source_revision_contract_tool_configuration_or_option_change_invalidates",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_modified_missing_extra_or_unsafe_entries_fail_closed",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_unsafe_root_lock_and_symlink_parent_are_rejected",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_build_failure_never_publishes_partial_and_retry_rebuilds",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_parallel_callers_publish_one_complete_build",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_lock_wait_is_bounded",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_failed_compilation_does_not_publish",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_sigterm_cleans_partial_build_and_releases_lock",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_wrong_owner_and_unsafe_builder_outputs_are_rejected",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_guard_rejects_ambient_compiler_options_without_exposing_values",
+      "PY:test_test_baseline:BaselineTest#test_ci_backend_commands_partition_all_current_invocations_once",
+      "PY:test_test_baseline:BaselineTest#test_unit_only_skip_preserves_standard_maven_skip_default",
+      "PY:test_test_baseline:BaselineTest#test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases",
+      "PY:test_reference_release:ReferenceReleaseTest#test_maven_retry_timestamps_are_outputs_and_do_not_poison_cache"
+    ],
+    "historical_source_cases": 1106,
+    "current_source_cases": 1134,
+    "execution_assignment_by_class": {
+      "MonthlySurplusTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "ExpenseTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "SavingsGoalTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "FinanceApplicationTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "ArchitectureTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "RegistrationEmailTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "SessionTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "RegistrationTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "BudgetTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "MoneyTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "MonthlyCorrectionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyDeletionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyPendingIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlySurplusIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlySelectionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ApiVersionStateIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "AdministrativeSerializationIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ApiRetirementIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ReleaseTransitionIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ReleaseFixtureCleanupIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SignedProgressIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SavingsGoalV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SavingsGoalIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "FinanceCoordinationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "FinanceMigrationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "BudgetV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthSummaryIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ExpenseIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "BudgetIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ExpenseV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthSummaryV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyAutomationE2eServerTest": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "AccessVersionsIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SessionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "RegistrationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "RegistrationV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SessionV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      }
+    }
+  }
 }

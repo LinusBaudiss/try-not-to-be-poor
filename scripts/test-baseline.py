@@ -32,9 +32,14 @@ GROUPS = (
     ('transition', ['npm', '--prefix', 'frontend', 'run', 'e2e:transition']),
     ('automation', ['npm', '--prefix', 'frontend', 'run', 'e2e:automation']),
 )
-# Only disposable build/test outputs, never caches, source, secrets or database state.
+# Only disposable build/test outputs, never dependency caches, source, secrets or database state.
 CLEAN_PATHS = ('backend/target', 'frontend/dist', 'frontend/out-tsc',
-               'frontend/test-results', 'frontend/playwright-report', 'frontend/.angular')
+               'frontend/test-results', 'frontend/playwright-report', 'frontend/.angular', '.cache/release-artifacts')
+TEST_RUNTIME_HELPERS = {
+    '_bmad-output/implementation-artifacts/test-baseline/semantic-scenarios.py',
+    '_bmad-output/implementation-artifacts/test-baseline/refresh-source-inventory.py',
+    '_bmad-output/implementation-artifacts/test-baseline/verify-manifest-refresh.py',
+}
 
 
 def capture(args):
@@ -173,9 +178,10 @@ def input_identity(output, preserve=False):
     files = {}
     for name in sorted(paths):
         path = ROOT / name
-        # Planning/evidence output cannot change the executable scope. Preserve
-        # code/config inputs, never ignored environment files or dependency caches.
+        # Bind explicitly executed test tooling even when it lives beside evidence.
+        # Never preserve ignored environment files or dependency caches.
         relevant = (name.split('/')[0] in ('backend', 'frontend', 'scripts', 'api-contract', 'deploy', '.github')
+                    or name in TEST_RUNTIME_HELPERS
                     or ('/' not in name and path.suffix in ('.sh', '.json', '.xml')))
         if not relevant or path.resolve().is_relative_to(output) or not path.is_file():
             continue
@@ -492,7 +498,7 @@ def _main(argv=None):
                 'browser_executable': os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH'),
                 'contract_base_ref': os.environ.get('CONTRACT_BASE_REF', 'HEAD')},
                 'commands': [{'name': n, 'argv': c} for n, c in GROUPS],
-                'cache_policy': 'Dependency/tool/browser caches retained; contract npm ci and all nested builds included. Clean run removes only CLEAN_PATHS.',
+                'cache_policy': 'Dependency/tool/browser caches retained; contract npm ci and all nested builds included. Clean run removes CLEAN_PATHS including validated release/JDBC build artifacts.',
                 'clean_paths': CLEAN_PATHS, 'preflight_errors': errors, 'runs': [], 'status': 'blocked' if errors else 'ready',
                 'summary': summarize([])}
     # Preserve exact dirty tracked inputs, including the runner itself when untracked.

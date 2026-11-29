@@ -134,14 +134,23 @@ class MonthlySelectionIT {
     }
     List<Map<String,Object>> records() { return ADMIN.queryForList("SELECT * FROM monthly_surplus.month_records WHERE user_id=? ORDER BY origin_month",first); }
     @Test void gemeinsamerLesestandIstReinLesendUndNurMitBearerErreichbar() throws Exception {
-        var id=goal(first,5000); goal(second,999);
+        var own=application.saveGoal(first,"Berlin-Fahrt 999",10000L,LocalDate.of(2027,2,28));
+        var id=own.id(); application.progressGoalV2(first,id,5000L);
+        var foreign=goal(second,999);
         READY.open=false;
         assertThat(request("GET","/api/v2/monthly-surplus",null,null).statusCode()).isEqualTo(401);
         assertThat(select(null,"{\"goalId\":\""+id+"\"}").statusCode()).isEqualTo(401);
         assertThat(request("GET","/api/v2/monthly-surplus",null,"__Host-tnbp-refresh=synthetisch").statusCode()).isEqualTo(401);
         var response=request("GET","/api/v2/monthly-surplus",first,null);
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.body()).contains("\"active\":false", "\"activationMonth\":null", "\"selectedGoalId\":null", "\"pendingCents\":0", id.toString(), "Berlin-Fahrt").doesNotContain("999");
+        assertThat(response.body()).contains("\"active\":false", "\"activationMonth\":null", "\"selectedGoalId\":null", "\"pendingCents\":0", id.toString(), "Berlin-Fahrt 999").doesNotContain(foreign.toString());
+        var body=tools.jackson.databind.json.JsonMapper.builder().build().readValue(response.body(),Map.class);
+        var goals=(List<?>)body.get("goals");
+        assertThat(goals).hasSize(1);
+        var visible=(Map<?,?>)goals.getFirst();
+        assertThat(visible.get("id")).isEqualTo(id.toString());
+        assertThat(visible.get("name")).isEqualTo("Berlin-Fahrt 999");
+        assertThat(((Number)visible.get("progressCents")).longValue()).isEqualTo(5000L);
         assertThat(count()).isZero(); assertThat(marker()).isFalse();
     }
     @Test void dreihundertEuroVollstaendigAufFuenfzigEinmaligUndLueckenChronologisch() throws Exception {
@@ -208,16 +217,31 @@ class MonthlySelectionIT {
     }
     @Test void commitfehlerVerwirftAuchBereitsGeschriebeneBindungenUndAuswahl(CapturedOutput logs) throws Exception {
         fixture();var id=goal(first,5000);activated();var version=ADMIN.queryForMap("SELECT * FROM api_version.state");
-        var before=application.monthlyOverview(first);int logStart=logs.getAll().length();
+        var before=application.monthlyOverview(first);
+        var logger=(ch.qos.logback.classic.Logger)org.slf4j.LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        var captured=new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         ADMIN.execute("CREATE FUNCTION monthly_surplus.reject_selection() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetisch'; END $$; CREATE CONSTRAINT TRIGGER reject_selection AFTER INSERT ON monthly_surplus.selections DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION monthly_surplus.reject_selection()");
+        captured.start();logger.addAppender(captured);
         try {
             var failed=select(first,"{\"goalId\":\""+id+"\"}");
             assertThat(failed.statusCode()).isEqualTo(500);
             assertThat(failed.headers().firstValue("Cache-Control")).hasValue("no-store");
             assertThat(failed.body()).isEqualTo("{\"code\":\"MONTHLY_SURPLUS_UNAVAILABLE\",\"message\":\"Die Auswahl wurde nicht bestätigt. Lade die gemeinsame Automatikübersicht vor einem weiteren Versuch.\"}");
-            assertThat(logs.getAll().substring(logStart)).contains("Fehlerkategorie=MONTHLY_SURPLUS_UNAVAILABLE").doesNotContain(first.toString(),id.toString(),"synthetisch","INSERT INTO","postgres");
+            // Der eingebettete PostgreSQL-Testserver leitet eigene Serverlogs asynchron
+            // in denselben Konsolenstrom; diese sind keine Anwendungs-/Frameworklogs.
+            String emitted;
+            synchronized(captured) {
+                emitted=captured.list.stream()
+                    .filter(event -> !event.getLoggerName().equals(io.zonky.test.db.postgres.embedded.EmbeddedPostgres.class.getName()))
+                    .map(event -> event.getFormattedMessage()+"\n"+(event.getThrowableProxy()==null ? "" : ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy())))
+                    .collect(java.util.stream.Collectors.joining("\n"));
+            }
+            assertThat(emitted).contains("Fehlerkategorie=MONTHLY_SURPLUS_UNAVAILABLE").doesNotContain(first.toString(),id.toString(),"synthetisch","INSERT INTO","postgres");
         }
-        finally {ADMIN.execute("DROP TRIGGER reject_selection ON monthly_surplus.selections; DROP FUNCTION monthly_surplus.reject_selection()");}
+        finally {
+            logger.detachAppender(captured);captured.stop();
+            ADMIN.execute("DROP TRIGGER reject_selection ON monthly_surplus.selections; DROP FUNCTION monthly_surplus.reject_selection()");
+        }
         assertThat(progress(first,id)).isEqualTo(5000);assertThat(records()).isEmpty();assertThat(application.monthlyOverview(first)).isEqualTo(before);
         assertThat(ADMIN.queryForObject("SELECT count(*) FROM monthly_surplus.selections WHERE user_id=?",Integer.class,first)).isZero();
         assertThat(ADMIN.queryForMap("SELECT * FROM api_version.state")).isEqualTo(version);

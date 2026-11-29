@@ -139,6 +139,10 @@
     "RegistrationEmailTest": {
       "domain": "access",
       "primary_test_type": "unit"
+    },
+    "ReleaseFixtureCleanupIT": {
+      "domain": "test process cleanup",
+      "primary_test_type": "tool/infrastructure"
     }
   },
   "cases": {
@@ -8297,11 +8301,12 @@
         "assertThat(select(null,\"{\\\"goalId\\\":\\\"\"+id+\"\\\"}\").statusCode()).isEqualTo(401)",
         "assertThat(request(\"GET\",\"/api/v2/monthly-surplus\",null,\"__Host-tnbp-refresh=synthetisch\").statusCode()).isEqualTo(401)",
         "assertThat(response.statusCode()).isEqualTo(200)",
-        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(\"999\")",
+        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(foreign.toString())",
         "assertThat(count()).isZero()",
-        "assertThat(marker()).isFalse()"
+        "assertThat(marker()).isFalse()",
+        "Exactly one own goal with legitimate 999 text, matching own ID and progressCents=5000; foreign goal ID absent."
       ],
-      "expected_body_sha256": "a8847d6700433545ac12f3c2106396f4700896d3f8c296b5a31efdefcce6a611",
+      "expected_body_sha256": "e60fcdaa23236ae7dadb058e69bbd279d205a20e572a5a4e5dfa9136dcae3e7f",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -8546,14 +8551,14 @@
         "assertThat(failed.statusCode()).isEqualTo(500)",
         "assertThat(failed.headers().firstValue(\"Cache-Control\")).hasValue(\"no-store\")",
         "assertThat(failed.body()).isEqualTo(\"{\\\"code\\\":\\\"MONTHLY_SURPLUS_UNAVAILABLE\\\",\\\"message\\\":\\\"Die Auswahl wurde nicht bestätigt. Lade die gemeinsame Automatikübersicht vor einem weiteren Versuch.\\\"}\")",
-        "assertThat(logs.getAll().substring(logStart)).contains(\"Fehlerkategorie=MONTHLY_SURPLUS_UNAVAILABLE\").doesNotContain(first.toString(),id.toString(),\"synthetisch\",\"INSERT INTO\",\"postgres\")",
+        "assertThat(emitted).contains(\"Fehlerkategorie=MONTHLY_SURPLUS_UNAVAILABLE\").doesNotContain(first.toString(),id.toString(),\"synthetisch\",\"INSERT INTO\",\"postgres\")",
         "assertThat(progress(first,id)).isEqualTo(5000)",
         "assertThat(records()).isEmpty()",
         "assertThat(application.monthlyOverview(first)).isEqualTo(before)",
         "assertThat(ADMIN.queryForObject(\"SELECT count(*) FROM monthly_surplus.selections WHERE user_id=?\",Integer.class,first)).isZero()",
         "assertThat(ADMIN.queryForMap(\"SELECT * FROM api_version.state\")).isEqualTo(version)"
       ],
-      "expected_body_sha256": "f3df5897953548b9dbc41ad7ecc344138e2d48b97d7b49e0ff674cbb7a82a9a2",
+      "expected_body_sha256": "9b0ef9ae505c2849b0fd21b0b62efa7efd2ba73c73916d9b8cd7268ae3210d0c",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -11422,7 +11427,7 @@
         "assertThat(db.admin.queryForObject(\"SELECT active FROM api_version.lifecycle\",Boolean.class)).as(run.readLog()).isFalse()",
         "assertThat(db.admin.queryForObject(\"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='tnbp_runtime'\",Integer.class)).isZero()"
       ],
-      "expected_body_sha256": "5b148fa64b8addc2400d948e2e620fe08d1bf4d6e0046f2a5a318f3cdb7b6116",
+      "expected_body_sha256": "d0ea4174d7bd09baf9ee4a799cb70e2ea3a6c36db665c1b2ccf5042d94d395e4",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -11511,7 +11516,7 @@
         "assertThat(JSON.readValue(Files.readString(run.folder.resolve(\"instance.json\")),Map.class).get(\"stopped\")).isEqualTo(true)",
         "assertThat(db.admin.queryForObject(\"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='tnbp_runtime'\",Integer.class)).isZero()"
       ],
-      "expected_body_sha256": "5debdf3c5e3b02a918ed8a611057a0d72c20b346480ef38caffa5903da335855",
+      "expected_body_sha256": "70da45cdfc22ce69514e80deaa1ff79a9c5653ffcc2a2f3056a9ce72e814fc13",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -11725,7 +11730,7 @@
         "assertThat(completed.code()).as(completed.output()).isZero()",
         "assertThat(Files.exists(first.folder.resolve(\"instance.json\"))).isFalse()"
       ],
-      "expected_body_sha256": "7e0329f9d8fc09f8fbebf8f23b5ec7302204074cbb6c5cfe0da789c8fd0c86d3",
+      "expected_body_sha256": "0a5c558ce8fd9098a7448704a57d485108d4f315d4a13f3134e14df70092d8ed",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -12316,7 +12321,7 @@
         "assertThat(conflict.code).isNotZero()",
         "assertThat(conflict.output).contains(\"widerspricht\")"
       ],
-      "expected_body_sha256": "d3caf4ee78ab2a553b15d7efa56114045a2a7fb01097cb0595811c5ba0ae8f39",
+      "expected_body_sha256": "b70be75e1bf0cb48befe90cf86720433e42fd05e8fe96a1af0059050621eca71",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -12373,7 +12378,7 @@
         "assertThat(certificationAfterDelete.code).isNotZero()",
         "assertThat(certificationAfterDelete.output).contains(\"Altprüfung ohne eindeutigen ungenutzten Versionszustand\")"
       ],
-      "expected_body_sha256": "a5dc6788b01d1910cba5afc7ddc6e20350948b21c4b62b88d4f1131cfa26d5f2",
+      "expected_body_sha256": "f1b434fdbf265ccaef301897c883c66ddcaacb24247437741561e27dd4f87721",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -12499,7 +12504,7 @@
         "assertThat(Files.readString(directLog)).contains(\"DB-Lebenszyklus ist noch aktiv\")",
         "assertThat(db.admin.queryForObject(\"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='tnbp_runtime'\", Integer.class)).isZero()"
       ],
-      "expected_body_sha256": "67befad11a68131987de42090da463e9abcd94abd72f88b28c684a935687baec",
+      "expected_body_sha256": "5c26e6471cdd3e5b7474ff5a3a258e1027bb0a7f317845505ca9dd69a6e339e9",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -12891,7 +12896,7 @@
         "assertThat(Files.exists(normal.resolve(\"rollback.json\"))).isFalse()",
         "assertThat(db.admin.queryForObject(\"SELECT active FROM api_version.lifecycle\",Boolean.class)).isFalse()"
       ],
-      "expected_body_sha256": "11f7d03e2cf16a08efea7bb0ac4261d3e79b4673a3ed666dd67f413d00f8f32d",
+      "expected_body_sha256": "5ff1b17d9a5819c4894a180bfbeb4887d2f7a91c3530b961b344329a81f2d8aa",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -13639,7 +13644,7 @@
         "assertThat(requests.get()).isZero()",
         "assertThat(Files.exists(run.folder.resolve(\"rollback.json\"))).isTrue()"
       ],
-      "expected_body_sha256": "8eb93c45c29b89c03f78ef006011140e36eedb630d9484898cf2d9274114e6e3",
+      "expected_body_sha256": "7e4b5b2087f95a7587dc4bfbd633fb64c5776c41349329ceceb96883b46d7504",
       "expected_variant": "default",
       "discovery_status": "Matched to captured JUnit Launcher discovery/backend.tsv; parameter values from explicit source provider; inherited V2 paths linked as supplementary boundaries",
       "risks": [
@@ -22293,19 +22298,17 @@
       "target_type": "tool/infrastructure",
       "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution",
       "observation": [
-        "self.assertNotEqual(paths[0], paths[1])",
-        "self.assertEqual(old.read_text(), 'unusable-old-cache')",
-        "self.assertEqual(result.returncode, 0, result.stderr)",
-        "self.assertEqual(jar.read_text(), 'fresh-reference')"
+        "Identische gültige Artefakte werden wiederverwendet; geänderte Artefakte werden verweigert; ungeprüfter Altcache bleibt ausgeschlossen."
       ],
       "expected_variant": "default",
-      "discovery_status": "Python AST + successful unittest discovery",
+      "discovery_status": "Historical ID retained; explicit source_case_aliases binds current executed method",
       "risks": [
         "tooling/infrastructure regression"
       ],
       "canonical_scenarios": [
         "INF-7f88358d31258e89"
-      ]
+      ],
+      "replacement_evidence": "Story 5.4: verified immutable artifact reuse replaces mandatory fresh builds; changed bytes rejected; old unverified cache ignored."
     },
     "PY:test_reference_release:ReferenceReleaseTest#test_failed_clean_build_never_returns_an_existing_cache": {
       "scenarios": [
@@ -31330,10 +31333,622 @@
       "discovery_status": "Successful Angular/Vitest JSON report; exact source hashes and case names reviewed",
       "risks": [],
       "canonical_scenarios": []
+    },
+    "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {
+      "scenarios": [
+        "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report"
+      ],
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution",
+      "observation": [
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))",
+        "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])",
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"
+      ],
+      "expected_variant": "default",
+      "discovery_status": "Python AST + successful unittest discovery",
+      "risks": [
+        "tooling/infrastructure regression"
+      ],
+      "canonical_scenarios": [
+        "INF-53d4471bffccab80"
+      ]
+    },
+    "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {
+      "scenarios": [
+        "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"
+      ],
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution",
+      "observation": [
+        "self.assertEqual(data['status'], 'failed')",
+        "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])",
+        "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')",
+        "self.assertFalse(data['summary']['local_evidence_complete'])",
+        "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"
+      ],
+      "expected_variant": "default",
+      "discovery_status": "Python AST + successful unittest discovery",
+      "risks": [
+        "tooling/infrastructure regression"
+      ],
+      "canonical_scenarios": [
+        "INF-328a4218e3c195ac"
+      ]
+    },
+    "BE:ReleaseFixtureCleanupIT#cleanupBearbeitetWeitereKinderTrotzVorherigerFehler": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "cleanupBearbeitetWeitereKinderTrotzVorherigerFehler",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ],
+      "expected_body_sha256": "71e95bae6bfe2ca59bf71977b4725911cd986e6cb882cf752255e6e9c15a15b1"
+    },
+    "BE:ReleaseFixtureCleanupIT#timeoutBeendetUndReaptDasAbsichtlichBlockierteKind": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "timeoutBeendetUndReaptDasAbsichtlichBlockierteKind",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ],
+      "expected_body_sha256": "6d6c33a0beb54f1c7f87febed2d9fba63e6d70cc9b3358b38ba75cb2df79b9fb"
+    },
+    "BE:ReleaseFixtureCleanupIT#timeoutBeendetAuchDieTatsaechlicheNachkommenschaft": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "timeoutBeendetAuchDieTatsaechlicheNachkommenschaft",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ],
+      "expected_body_sha256": "53fbc0e556507fb0fc67cdf15c124095ba2b7e6724bb8899e335fa3d17051cf0"
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_cold_dependency_download_is_published_under_final_key_without_rebuild": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_cold_dependency_download_is_published_under_final_key_without_rebuild",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_contract_changed_during_build_never_publishes": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_contract_changed_during_build_never_publishes",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_real_historical_maven_reports_java_home_configuration_and_effective_repository": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_real_historical_maven_reports_java_home_configuration_and_effective_repository",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_relative_configuration_and_repository_keep_project_working_directory": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_relative_configuration_and_repository_keep_project_working_directory",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_identical_inputs_reuse_verified_immutable_bytes": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_identical_inputs_reuse_verified_immutable_bytes",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_each_source_revision_contract_tool_configuration_or_option_change_invalidates": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_each_source_revision_contract_tool_configuration_or_option_change_invalidates",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_modified_missing_extra_or_unsafe_entries_fail_closed": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_modified_missing_extra_or_unsafe_entries_fail_closed",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_unsafe_root_lock_and_symlink_parent_are_rejected": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_unsafe_root_lock_and_symlink_parent_are_rejected",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_build_failure_never_publishes_partial_and_retry_rebuilds": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_build_failure_never_publishes_partial_and_retry_rebuilds",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_parallel_callers_publish_one_complete_build": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_parallel_callers_publish_one_complete_build",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_lock_wait_is_bounded": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_lock_wait_is_bounded",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_failed_compilation_does_not_publish": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_jdbc_failed_compilation_does_not_publish",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_sigterm_cleans_partial_build_and_releases_lock": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_sigterm_cleans_partial_build_and_releases_lock",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_wrong_owner_and_unsafe_builder_outputs_are_rejected": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_wrong_owner_and_unsafe_builder_outputs_are_rejected",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_release_artifacts:ReleaseArtifactsTest#test_guard_rejects_ambient_compiler_options_without_exposing_values": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_guard_rejects_ambient_compiler_options_without_exposing_values",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_test_baseline:BaselineTest#test_ci_backend_commands_partition_all_current_invocations_once": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_ci_backend_commands_partition_all_current_invocations_once",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_test_baseline:BaselineTest#test_unit_only_skip_preserves_standard_maven_skip_default": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_unit_only_skip_preserves_standard_maven_skip_default",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_test_baseline:BaselineTest#test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "PY:test_reference_release:ReferenceReleaseTest#test_maven_retry_timestamps_are_outputs_and_do_not_poison_cache": {
+      "scenarios": [],
+      "canonical_scenarios": [],
+      "requirements": [
+        "TR-7",
+        "TR-10",
+        "5.4/AC-5",
+        "5.4/AC-7"
+      ],
+      "domain": "tooling regression",
+      "current_type": "tool/infrastructure",
+      "target_type": "tool/infrastructure",
+      "remaining_integration": "Supplementary infrastructure regression; retained real release/PostgreSQL cases remain required",
+      "observation": "Maven-eigene Retry-Zeitstempel verhindern weder Kaltbau noch geprüften Treffer; Abhängigkeitsbytes bleiben gebunden.",
+      "expected_variant": "default",
+      "discovery_status": "Current source discovery and successful fixture execution; infrastructure only, no business denominator",
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
     }
-  ,
-    "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {"scenarios": ["SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report"], "requirements": ["5.3/AC-8"], "domain": "tooling regression", "current_type": "tool/infrastructure", "target_type": "tool/infrastructure", "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution", "observation": ["self.assertTrue(baseline.validate_frontend_report(path, expected, 100))", "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])", "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"], "expected_variant": "default", "discovery_status": "Python AST + successful unittest discovery", "risks": ["tooling/infrastructure regression"], "canonical_scenarios": ["INF-53d4471bffccab80"]},
-    "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {"scenarios": ["SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"], "requirements": ["5.3/AC-8"], "domain": "tooling regression", "current_type": "tool/infrastructure", "target_type": "tool/infrastructure", "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution", "observation": ["self.assertEqual(data['status'], 'failed')", "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])", "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')", "self.assertFalse(data['summary']['local_evidence_complete'])", "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"], "expected_variant": "default", "discovery_status": "Python AST + successful unittest discovery", "risks": ["tooling/infrastructure regression"], "canonical_scenarios": ["INF-328a4218e3c195ac"]}
   },
   "scenarios": {
     "SC:BE:AccessVersionsIT#kontoanlageUndIdentitaetNutzenInBeidenRichtungenDenselbenBestand:3d437bb4e412": {
@@ -50846,7 +51461,7 @@
         "assertThat(select(null,\"{\\\"goalId\\\":\\\"\"+id+\"\\\"}\").statusCode()).isEqualTo(401)",
         "assertThat(request(\"GET\",\"/api/v2/monthly-surplus\",null,\"__Host-tnbp-refresh=synthetisch\").statusCode()).isEqualTo(401)",
         "assertThat(response.statusCode()).isEqualTo(200)",
-        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(\"999\")",
+        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(foreign.toString())",
         "assertThat(count()).isZero()",
         "assertThat(marker()).isFalse()"
       ],
@@ -76812,6 +77427,9 @@
       "counting": "excluded-infrastructure",
       "risk_groups": [
         "tooling/infrastructure regression"
+      ],
+      "observation": [
+        "Identische gültige Artefakte werden wiederverwendet; geänderte Artefakte werden verweigert; ungeprüfter Altcache bleibt ausgeschlossen."
       ]
     },
     "SC:PY:test_reference_release:ReferenceReleaseTest#test_failed_clean_build_never_returns_an_existing_cache": {
@@ -88660,10 +89278,59 @@
         "actual browser accessibility or journey boundary",
         "session/UI/input/response-order"
       ]
+    },
+    "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {
+      "domain": "tooling regression",
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "input_state": {
+        "fixture": "scripts/tests/test_test_baseline.py#test_frontend_requires_fresh_complete_identifiable_successful_report"
+      },
+      "expected_property": [
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))",
+        "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])",
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"
+      ],
+      "primary_test_type": "tool/infrastructure",
+      "primary_source": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report",
+      "supplementary_sources": [],
+      "supplementary_boundaries": [],
+      "target_test_type": "tool/infrastructure",
+      "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution",
+      "replacement_evidence": "OPEN; retained",
+      "counting": "excluded-infrastructure",
+      "risk_groups": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {
+      "domain": "tooling regression",
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "input_state": {
+        "fixture": "scripts/tests/test_test_baseline.py#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"
+      },
+      "expected_property": [
+        "self.assertEqual(data['status'], 'failed')",
+        "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])",
+        "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')",
+        "self.assertFalse(data['summary']['local_evidence_complete'])",
+        "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"
+      ],
+      "primary_test_type": "tool/infrastructure",
+      "primary_source": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement",
+      "supplementary_sources": [],
+      "supplementary_boundaries": [],
+      "target_test_type": "tool/infrastructure",
+      "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution",
+      "replacement_evidence": "OPEN; retained",
+      "counting": "excluded-infrastructure",
+      "risk_groups": [
+        "tooling/infrastructure regression"
+      ]
     }
-  ,
-    "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {"domain": "tooling regression", "requirements": ["5.3/AC-8"], "input_state": {"fixture": "scripts/tests/test_test_baseline.py#test_frontend_requires_fresh_complete_identifiable_successful_report"}, "expected_property": ["self.assertTrue(baseline.validate_frontend_report(path, expected, 100))", "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])", "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"], "primary_test_type": "tool/infrastructure", "primary_source": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report", "supplementary_sources": [], "supplementary_boundaries": [], "target_test_type": "tool/infrastructure", "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution", "replacement_evidence": "OPEN; retained", "counting": "excluded-infrastructure", "risk_groups": ["tooling/infrastructure regression"]},
-    "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {"domain": "tooling regression", "requirements": ["5.3/AC-8"], "input_state": {"fixture": "scripts/tests/test_test_baseline.py#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"}, "expected_property": ["self.assertEqual(data['status'], 'failed')", "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])", "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')", "self.assertFalse(data['summary']['local_evidence_complete'])", "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"], "primary_test_type": "tool/infrastructure", "primary_source": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement", "supplementary_sources": [], "supplementary_boundaries": [], "target_test_type": "tool/infrastructure", "remaining_integration": "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution", "replacement_evidence": "OPEN; retained", "counting": "excluded-infrastructure", "risk_groups": ["tooling/infrastructure regression"]}
   },
   "requirement_catalog": {
     "3.1/AC-2": {
@@ -89250,9 +89917,12 @@
       "title": "Eigenständig nutzbares Ergebnis",
       "source": "_bmad-output/planning-artifacts/epics.md",
       "story": "5.1"
+    },
+    "5.3/AC-8": {
+      "title": "Nachgewiesene Frontend-Verlagerung",
+      "source": "_bmad-output/planning-artifacts/epics.md",
+      "story": "5.3"
     }
-  ,
-    "5.3/AC-8": {"title": "Nachgewiesene Frontend-Verlagerung", "source": "_bmad-output/planning-artifacts/epics.md", "story": "5.3"}
   },
   "deduplication_review": [
     {
@@ -89281,71 +89951,73 @@
     }
   ],
   "source_files_sha256": {
-  "backend/src/test/java/de/linus/tnbp/access/AccessVersionsIT.java": "793741e5e2265708969e73d6197796c11a8d564f9b79b8da94c6a9a9e37f9aed",
-  "backend/src/test/java/de/linus/tnbp/access/MonthlyAutomationE2eServerTest.java": "7e851f74a61d7a78dbc27dd22eda11974b6979af4b224fe2774429eb0745e053",
-  "backend/src/test/java/de/linus/tnbp/access/RegistrationIT.java": "eac0d8371fc317e4858a2dca3209023b054c5bd6ffaa1b702f9de24fc62b7157",
-  "backend/src/test/java/de/linus/tnbp/access/RegistrationTest.java": "33b8ee9530053abe4fcd7887ca1538dd87a3b094d10fa42724c608cb9516fda0",
-  "backend/src/test/java/de/linus/tnbp/access/SessionIT.java": "12d639392e34409f48e4571c3c9c98e6addbcb0c3284c580098f3b126681db70",
-  "backend/src/test/java/de/linus/tnbp/access/SessionTest.java": "ed3f91b75cd68e0054a51b838f38e7bb0fb2fe6a235516a6c7e318e82142e5cb",
-  "backend/src/test/java/de/linus/tnbp/budget/BudgetTest.java": "94214872ff1fecfe2d99059d918c4b26be702313b80f9ec30efdd055d2bf0788",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/BudgetIT.java": "a50299bec51ff936b406eb4860818ee2bfa8c0399276dbf2bb0d540ada6e9e37",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/BudgetV2IT.java": "4dc367abff5baea6bd6891a920597810a7481cf41d972c8b678ab9626184e067",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/ExpenseIT.java": "dd5166f8c96bfaabdfd06cad271ede6b2ccf23023c7f4906d2e52fc113738f0d",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/ExpenseV2IT.java": "d6c7cf4bb3474ca80d1f4ae3ff077ea74aa93a28941dd37029e8f555567e6c94",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/MonthSummaryIT.java": "3d6e8cfd7134de7da6f8425da8b5cfa7eb6a93c6ab6b780f0ad93215d350354d",
-  "backend/src/test/java/de/linus/tnbp/expensebudget/MonthSummaryV2IT.java": "9eb72725a739cfc8ef700e6dbc99ba41f9daddae66dc7139e39e8612de672842",
-  "backend/src/test/java/de/linus/tnbp/expenses/ExpenseTest.java": "7a45fc5f8d2164c147438807d305b2d7531c6e121b2a628772091fdce26f4879",
-  "backend/src/test/java/de/linus/tnbp/finance/ArchitectureTest.java": "8ef3fb36d59299c09db59a5322538a552a6985e47eee71f124ac6ea58590f54c",
-  "backend/src/test/java/de/linus/tnbp/finance/FinanceCoordinationIT.java": "7069239a23947a3257b5e64cfc4743785db37dfac420699ba6303623b318e91c",
-  "backend/src/test/java/de/linus/tnbp/finance/FinanceMigrationIT.java": "0535e54c4e3789a81c70ca977fb6f38afe27d9e57f9f657230b6b688db372cbe",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyCorrectionIT.java": "8579cf2acefd4eefb95d69540d86eec0a0162bb084ddc65f7f569c0d071cffe9",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyDeletionIT.java": "c47e9992f31e0e8537aedb77f7a7df6d8db8f282f6e2a7c24381f5dace6facd3",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyPendingIT.java": "3316389dc0976b32cfca73017f3f98bfa7895a2c213a3ae46b73122d592ad154",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySelectionIT.java": "e87a34cd543feb1435d515e37a9b0dc369358a6e69104f426a2e119ac3e6b077",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySurplusIT.java": "222b657f68b4c8d940c5bc5bc6e9e0c85e85b2cbe672a690932bbb5314ef3ee3",
-  "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySurplusTest.java": "2d24e3f2147c7bbd4381a27b84347a6a602557f28b1df55c7d61c0b7eb3f3d51",
-  "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalIT.java": "f67fb7480a3fef02adb63f4dcf68fc103584f2bc5e10633a6ea6a04f781226a5",
-  "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalTest.java": "7a637198d58c8e08048f6b3c71346bb7e1b5fd556452688893c0c0b0a6c7c48c",
-  "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalV2IT.java": "fecb6944425d682d8864b02b9666d16298c1ae6b87cfa280188e28d3396bbaa8",
-  "backend/src/test/java/de/linus/tnbp/savingsgoals/SignedProgressIT.java": "89106eafb42a333dc344d57069351949f6b8e9a2c21ef5b00d5c75cf341e2eb6",
-  "backend/src/test/java/de/linus/tnbp/shared/MoneyTest.java": "db731472e06e5deadcfea53ba87a89addbdb2b5d04f3c0fff5fe2b678518b812",
-  "backend/src/test/java/de/linus/tnbp/versions/AdministrativeSerializationIT.java": "9d6eb922b71fcb27bbb97713ec7b110e84e73989689fc7c59ca2b629ade9e2db",
-  "backend/src/test/java/de/linus/tnbp/versions/ApiRetirementIT.java": "8e3adb57a32d702d685615e1dc05b8ed88669f12166b38f3f5d33acb6d8c6ab4",
-  "backend/src/test/java/de/linus/tnbp/versions/ApiVersionStateIT.java": "476549304357e9a2051920de1e658ac12eb9becf43943e6ee074b746c65ee640",
-  "backend/src/test/java/de/linus/tnbp/versions/ReleaseTransitionIT.java": "0bddbf7f74c1325a2a88898cebb0d682837bae9a8370e9f04e2951abc8c75502",
-  "frontend/e2e/budget.spec.ts": "32e07b89d18bf3fe1a7f87b21f1abc0b4e52d935728ec17f72de2d78efd9604d",
-  "frontend/e2e/expense-mutations.spec.ts": "f4f4fc307ac07a1488f36bba81b7a52d10855354bf5e833a307b015ecb4d5396",
-  "frontend/e2e/expenses.spec.ts": "4f339cbbeb2c16529ba726d46b70dad4475e460720da6dc070105851908e7dc9",
-  "frontend/e2e/month-summary.spec.ts": "63084401210fb5265f3edefc766f9606d01b2f3e511116e936f1e2c1727ef6aa",
-  "frontend/e2e/monthly-automation-closed.spec.ts": "65a8dad002edcb820cbda0990bcb0d9581110dd8fc3461fd7759d97061d3443d",
-  "frontend/e2e/monthly-automation.spec.ts": "bc6ff4c8f4f47c3f3dcab3a50e671490fba09bf8c36df997078471fe59102d71",
-  "frontend/e2e/registration.spec.ts": "3ad2bfdcbc29922f151276f2d437c4751f579e25ece0234d265e9c4fe394068f",
-  "frontend/e2e/savings-goals.spec.ts": "1db967f9b7332b6d60dd622add36e2523d99a05cc22bfc58248bb07d4d2a171b",
-  "frontend/e2e/savings-mutations.spec.ts": "bbeab8db09f9e003a63f57637d06e0c33608470624a78c4ac0104b6f60da6d75",
-  "frontend/e2e/savings-progress.spec.ts": "551f11a90a187b28368b72f681a00998f798e04351b797d8a6bd180126aaf579",
-  "frontend/e2e/session.spec.ts": "3603b0a37747125d45520286a08b418ae771d0af61fcec9daf506b872df1035f",
-  "frontend/e2e/version-transition.spec.ts": "7859e33a2bd63dc5c6a45cb0263ef1967f7afe4337e89e7ff5f88b8dd2cb1eee",
-  "scripts/tests/test_api_release_certificate.py": "d41c1fbf366408df99ef45a7096e455c6ae7d86418d3ec2f8e36e40e81f0f859",
-  "scripts/tests/test_api_release_stop.py": "dd928ab6dea8c74eb19225957a651bd60ea42831cda942f3c0696f1aaf212941",
-  "scripts/tests/test_contract_versions.py": "feda6f8d788f4241c971dc44ab4c7f3a8106d8a7b9afce567cbd10aec2fb9194",
-  "scripts/tests/test_create_registration_link.py": "4a3e0dd30c19a56d9ff0b673f737aaa81efc46a59b11a2a2cd654415bc1a15e0",
-  "scripts/tests/test_reference_release.py": "f3f330d12980719f7194f975fdb5d5b8e436f955cbc68b90361e94dbb34dc053",
-  "scripts/tests/test_start_database.py": "eaca9901d02badef799969ee35380b5a80f2711e0e1b5a37f80f8a5a0f1547e6",
-  "scripts/tests/test_test_baseline.py": "47e1dac7118d99e5e7f2df0ee2f67ee9d09a5025d9a1c7a18969530eb4b7d8a9",
-  "backend/src/test/java/de/linus/tnbp/versions/VersionDatabase.java": "c34bd5ff74010bc146d7fa550bbee921c4d4ad731b1967630d2fa29175e2fa3a",
-  "backend/src/test/java/de/linus/tnbp/versions/TransitionHooks.java": "1666ca0d50ec428484f8d01436ee0a51cc2b0c5c373d0edbbda7ee93a128b014",
-  "backend/src/test/java/de/linus/tnbp/access/PostgresFixture.java": "a581fd5dff63ab05a214aaaeb4b4f3423bdd63c4f14ab9666b9462e56ad6a9ff",
-  "backend/src/test/java/de/linus/tnbp/access/MonthlyAutomationE2eServer.java": "ed49c96b79b0919fc00761775c526a957b2de77f79964876092bc5364be01725",
-  "backend/src/test/java/de/linus/tnbp/access/E2eServer.java": "d486ca78bb844618b5e04298559fc7dd81aa6238a3a3abc01c74a1a51b98ca6d",
-  "backend/src/test/java/de/linus/tnbp/access/RegistrationV2IT.java": "e247f72351ab08744196832fb45dad3e98d7db5dacaaf686a29fa9b610bfe0bd",
-  "backend/src/test/java/de/linus/tnbp/access/SessionV2IT.java": "943ff18622a3c785168ebf25698e3ab4da407d1a7623baf8196a5f124320900c",
-  "frontend/e2e/support/complete-v2-flow.ts": "41bea29fecf1a8dca92e4d5a4211f5c5d3d3fd05ec1c17faa3aad3708a9d125a",
-  "frontend/playwright.transition.config.ts": "1bd908e104d5abb13984e5a202793732ca611aaff1eda847113476217c578037",
-  "frontend/playwright.config.ts": "7354416b6db13e4f6cf7331e3f1e0ddb7e4e2516152027345077b295c266e1df",
-  "frontend/playwright.automation.config.ts": "cc60253a5a3c98d02a0475efb67a9365ddd28f3441475c623e63007d80a46e15",
-  "backend/src/test/java/de/linus/tnbp/finance/FinanceApplicationTest.java": "9bb253ff43049eff4c4f47032e072ef126d4a6ba9a78e64722a79ceaa5caff21",
-  "backend/src/test/java/de/linus/tnbp/access/RegistrationEmailTest.java": "32c5b6a140ca33f83b1f0ebab0f814b79b69aafc5c4bb0f9a9faff13f4c6dfdf"
-},
+    "backend/src/test/java/de/linus/tnbp/access/AccessVersionsIT.java": "793741e5e2265708969e73d6197796c11a8d564f9b79b8da94c6a9a9e37f9aed",
+    "backend/src/test/java/de/linus/tnbp/access/MonthlyAutomationE2eServerTest.java": "7e851f74a61d7a78dbc27dd22eda11974b6979af4b224fe2774429eb0745e053",
+    "backend/src/test/java/de/linus/tnbp/access/RegistrationIT.java": "eac0d8371fc317e4858a2dca3209023b054c5bd6ffaa1b702f9de24fc62b7157",
+    "backend/src/test/java/de/linus/tnbp/access/RegistrationTest.java": "33b8ee9530053abe4fcd7887ca1538dd87a3b094d10fa42724c608cb9516fda0",
+    "backend/src/test/java/de/linus/tnbp/access/SessionIT.java": "12d639392e34409f48e4571c3c9c98e6addbcb0c3284c580098f3b126681db70",
+    "backend/src/test/java/de/linus/tnbp/access/SessionTest.java": "ed3f91b75cd68e0054a51b838f38e7bb0fb2fe6a235516a6c7e318e82142e5cb",
+    "backend/src/test/java/de/linus/tnbp/budget/BudgetTest.java": "94214872ff1fecfe2d99059d918c4b26be702313b80f9ec30efdd055d2bf0788",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/BudgetIT.java": "a50299bec51ff936b406eb4860818ee2bfa8c0399276dbf2bb0d540ada6e9e37",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/BudgetV2IT.java": "4dc367abff5baea6bd6891a920597810a7481cf41d972c8b678ab9626184e067",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/ExpenseIT.java": "dd5166f8c96bfaabdfd06cad271ede6b2ccf23023c7f4906d2e52fc113738f0d",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/ExpenseV2IT.java": "d6c7cf4bb3474ca80d1f4ae3ff077ea74aa93a28941dd37029e8f555567e6c94",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/MonthSummaryIT.java": "3d6e8cfd7134de7da6f8425da8b5cfa7eb6a93c6ab6b780f0ad93215d350354d",
+    "backend/src/test/java/de/linus/tnbp/expensebudget/MonthSummaryV2IT.java": "9eb72725a739cfc8ef700e6dbc99ba41f9daddae66dc7139e39e8612de672842",
+    "backend/src/test/java/de/linus/tnbp/expenses/ExpenseTest.java": "7a45fc5f8d2164c147438807d305b2d7531c6e121b2a628772091fdce26f4879",
+    "backend/src/test/java/de/linus/tnbp/finance/ArchitectureTest.java": "8ef3fb36d59299c09db59a5322538a552a6985e47eee71f124ac6ea58590f54c",
+    "backend/src/test/java/de/linus/tnbp/finance/FinanceCoordinationIT.java": "7069239a23947a3257b5e64cfc4743785db37dfac420699ba6303623b318e91c",
+    "backend/src/test/java/de/linus/tnbp/finance/FinanceMigrationIT.java": "0535e54c4e3789a81c70ca977fb6f38afe27d9e57f9f657230b6b688db372cbe",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyCorrectionIT.java": "8579cf2acefd4eefb95d69540d86eec0a0162bb084ddc65f7f569c0d071cffe9",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyDeletionIT.java": "c47e9992f31e0e8537aedb77f7a7df6d8db8f282f6e2a7c24381f5dace6facd3",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlyPendingIT.java": "3316389dc0976b32cfca73017f3f98bfa7895a2c213a3ae46b73122d592ad154",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySelectionIT.java": "00f012c8bfb30f5d344ad0a2a6e9654d79997b66ab90bd14a8330a9d2fcdd7f2",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySurplusIT.java": "222b657f68b4c8d940c5bc5bc6e9e0c85e85b2cbe672a690932bbb5314ef3ee3",
+    "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySurplusTest.java": "2d24e3f2147c7bbd4381a27b84347a6a602557f28b1df55c7d61c0b7eb3f3d51",
+    "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalIT.java": "f67fb7480a3fef02adb63f4dcf68fc103584f2bc5e10633a6ea6a04f781226a5",
+    "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalTest.java": "7a637198d58c8e08048f6b3c71346bb7e1b5fd556452688893c0c0b0a6c7c48c",
+    "backend/src/test/java/de/linus/tnbp/savingsgoals/SavingsGoalV2IT.java": "fecb6944425d682d8864b02b9666d16298c1ae6b87cfa280188e28d3396bbaa8",
+    "backend/src/test/java/de/linus/tnbp/savingsgoals/SignedProgressIT.java": "89106eafb42a333dc344d57069351949f6b8e9a2c21ef5b00d5c75cf341e2eb6",
+    "backend/src/test/java/de/linus/tnbp/shared/MoneyTest.java": "db731472e06e5deadcfea53ba87a89addbdb2b5d04f3c0fff5fe2b678518b812",
+    "backend/src/test/java/de/linus/tnbp/versions/AdministrativeSerializationIT.java": "6b16e2b4c0e3a264c6aa10234f19656f4e40eb7f5c07384f954518a90467e33d",
+    "backend/src/test/java/de/linus/tnbp/versions/ApiRetirementIT.java": "8e3adb57a32d702d685615e1dc05b8ed88669f12166b38f3f5d33acb6d8c6ab4",
+    "backend/src/test/java/de/linus/tnbp/versions/ApiVersionStateIT.java": "476549304357e9a2051920de1e658ac12eb9becf43943e6ee074b746c65ee640",
+    "backend/src/test/java/de/linus/tnbp/versions/ReleaseTransitionIT.java": "70b16503fec322cc636fa2f0acbaa8065ee94e2c30e12a49a01c36ba35f510a9",
+    "frontend/e2e/budget.spec.ts": "32e07b89d18bf3fe1a7f87b21f1abc0b4e52d935728ec17f72de2d78efd9604d",
+    "frontend/e2e/expense-mutations.spec.ts": "f4f4fc307ac07a1488f36bba81b7a52d10855354bf5e833a307b015ecb4d5396",
+    "frontend/e2e/expenses.spec.ts": "4f339cbbeb2c16529ba726d46b70dad4475e460720da6dc070105851908e7dc9",
+    "frontend/e2e/month-summary.spec.ts": "63084401210fb5265f3edefc766f9606d01b2f3e511116e936f1e2c1727ef6aa",
+    "frontend/e2e/monthly-automation-closed.spec.ts": "65a8dad002edcb820cbda0990bcb0d9581110dd8fc3461fd7759d97061d3443d",
+    "frontend/e2e/monthly-automation.spec.ts": "bc6ff4c8f4f47c3f3dcab3a50e671490fba09bf8c36df997078471fe59102d71",
+    "frontend/e2e/registration.spec.ts": "3ad2bfdcbc29922f151276f2d437c4751f579e25ece0234d265e9c4fe394068f",
+    "frontend/e2e/savings-goals.spec.ts": "1db967f9b7332b6d60dd622add36e2523d99a05cc22bfc58248bb07d4d2a171b",
+    "frontend/e2e/savings-mutations.spec.ts": "bbeab8db09f9e003a63f57637d06e0c33608470624a78c4ac0104b6f60da6d75",
+    "frontend/e2e/savings-progress.spec.ts": "551f11a90a187b28368b72f681a00998f798e04351b797d8a6bd180126aaf579",
+    "frontend/e2e/session.spec.ts": "3603b0a37747125d45520286a08b418ae771d0af61fcec9daf506b872df1035f",
+    "frontend/e2e/version-transition.spec.ts": "7859e33a2bd63dc5c6a45cb0263ef1967f7afe4337e89e7ff5f88b8dd2cb1eee",
+    "scripts/tests/test_api_release_certificate.py": "d41c1fbf366408df99ef45a7096e455c6ae7d86418d3ec2f8e36e40e81f0f859",
+    "scripts/tests/test_api_release_stop.py": "dd928ab6dea8c74eb19225957a651bd60ea42831cda942f3c0696f1aaf212941",
+    "scripts/tests/test_contract_versions.py": "feda6f8d788f4241c971dc44ab4c7f3a8106d8a7b9afce567cbd10aec2fb9194",
+    "scripts/tests/test_create_registration_link.py": "4a3e0dd30c19a56d9ff0b673f737aaa81efc46a59b11a2a2cd654415bc1a15e0",
+    "scripts/tests/test_reference_release.py": "1b592fa7daa4a36437f7abb6d1c5d2ceaafc51439df98a1bab59c191e96aadd1",
+    "scripts/tests/test_start_database.py": "eaca9901d02badef799969ee35380b5a80f2711e0e1b5a37f80f8a5a0f1547e6",
+    "scripts/tests/test_test_baseline.py": "d25b58087b558504af3341acfd6d1d8a75dd85b28e7eaade222d08f3339c1a84",
+    "backend/src/test/java/de/linus/tnbp/versions/VersionDatabase.java": "c34bd5ff74010bc146d7fa550bbee921c4d4ad731b1967630d2fa29175e2fa3a",
+    "backend/src/test/java/de/linus/tnbp/versions/TransitionHooks.java": "1666ca0d50ec428484f8d01436ee0a51cc2b0c5c373d0edbbda7ee93a128b014",
+    "backend/src/test/java/de/linus/tnbp/access/PostgresFixture.java": "a581fd5dff63ab05a214aaaeb4b4f3423bdd63c4f14ab9666b9462e56ad6a9ff",
+    "backend/src/test/java/de/linus/tnbp/access/MonthlyAutomationE2eServer.java": "ed49c96b79b0919fc00761775c526a957b2de77f79964876092bc5364be01725",
+    "backend/src/test/java/de/linus/tnbp/access/E2eServer.java": "d486ca78bb844618b5e04298559fc7dd81aa6238a3a3abc01c74a1a51b98ca6d",
+    "backend/src/test/java/de/linus/tnbp/access/RegistrationV2IT.java": "e247f72351ab08744196832fb45dad3e98d7db5dacaaf686a29fa9b610bfe0bd",
+    "backend/src/test/java/de/linus/tnbp/access/SessionV2IT.java": "943ff18622a3c785168ebf25698e3ab4da407d1a7623baf8196a5f124320900c",
+    "frontend/e2e/support/complete-v2-flow.ts": "41bea29fecf1a8dca92e4d5a4211f5c5d3d3fd05ec1c17faa3aad3708a9d125a",
+    "frontend/playwright.transition.config.ts": "1bd908e104d5abb13984e5a202793732ca611aaff1eda847113476217c578037",
+    "frontend/playwright.config.ts": "7354416b6db13e4f6cf7331e3f1e0ddb7e4e2516152027345077b295c266e1df",
+    "frontend/playwright.automation.config.ts": "cc60253a5a3c98d02a0475efb67a9365ddd28f3441475c623e63007d80a46e15",
+    "backend/src/test/java/de/linus/tnbp/finance/FinanceApplicationTest.java": "9bb253ff43049eff4c4f47032e072ef126d4a6ba9a78e64722a79ceaa5caff21",
+    "backend/src/test/java/de/linus/tnbp/access/RegistrationEmailTest.java": "32c5b6a140ca33f83b1f0ebab0f814b79b69aafc5c4bb0f9a9faff13f4c6dfdf",
+    "scripts/tests/test_release_artifacts.py": "9b9d587cb411338405a4fa71318fcdeea0a0799f1a484e2cbf03f05928fb3ce0",
+    "backend/src/test/java/de/linus/tnbp/versions/ReleaseFixtureCleanupIT.java": "1a55c7abd94bab266aeb9718c674e1805d3320db75c27dba671c53fd792437a5"
+  },
   "semantic_review_complete": true,
   "canonical_scenarios": {
     "BE-ddc3208673d75616": {
@@ -112733,7 +113405,7 @@
         "assertThat(select(null,\"{\\\"goalId\\\":\\\"\"+id+\"\\\"}\").statusCode()).isEqualTo(401)",
         "assertThat(request(\"GET\",\"/api/v2/monthly-surplus\",null,\"__Host-tnbp-refresh=synthetisch\").statusCode()).isEqualTo(401)",
         "assertThat(response.statusCode()).isEqualTo(200)",
-        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(\"999\")",
+        "assertThat(response.body()).contains(\"\\\"active\\\":false\", \"\\\"activationMonth\\\":null\", \"\\\"selectedGoalId\\\":null\", \"\\\"pendingCents\\\":0\", id.toString(), \"Berlin-Fahrt\").doesNotContain(foreign.toString())",
         "assertThat(count()).isZero()",
         "assertThat(marker()).isFalse()"
       ],
@@ -143280,10 +143952,7 @@
         "bindings": {}
       },
       "expected_property": [
-        "self.assertNotEqual(paths[0], paths[1])",
-        "self.assertEqual(old.read_text(), 'unusable-old-cache')",
-        "self.assertEqual(result.returncode, 0, result.stderr)",
-        "self.assertEqual(jar.read_text(), 'fresh-reference')"
+        "Identische gültige Artefakte werden wiederverwendet; geänderte Artefakte werden verweigert; ungeprüfter Altcache bleibt ausgeschlossen."
       ],
       "members": [
         "SC:PY:test_reference_release:ReferenceReleaseTest#test_every_result_is_fresh_even_if_a_previous_cache_was_changed"
@@ -150441,10 +151110,77 @@
       "decision_reasons": [
         "Abschlussreview: gezielt geprüfte technische Regression; kein zusätzlicher fachlicher Szenarionenner."
       ]
+    },
+    "INF-53d4471bffccab80": {
+      "rule": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report",
+      "label": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report",
+      "scope": "infrastructure",
+      "input_state": {
+        "variant": "default",
+        "bindings": {}
+      },
+      "expected_property": [
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))",
+        "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])",
+        "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"
+      ],
+      "members": [
+        "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report"
+      ],
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "required_integration": [
+        "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution"
+      ],
+      "decision_reasons": [
+        "Eigenständige konkrete Fach-/Sicherheits-/Transaktions-/Prozessbeobachtung. Ähnliche Statuscodes allein begründen keine Gleichwertigkeit."
+      ],
+      "boundary_only": false,
+      "primary_member": "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report",
+      "primary_test_type": "tool/infrastructure",
+      "counting": "infrastructure",
+      "supplementary_members": [],
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
+    },
+    "INF-328a4218e3c195ac": {
+      "rule": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement",
+      "label": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement",
+      "scope": "infrastructure",
+      "input_state": {
+        "variant": "default",
+        "bindings": {}
+      },
+      "expected_property": [
+        "self.assertEqual(data['status'], 'failed')",
+        "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])",
+        "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')",
+        "self.assertFalse(data['summary']['local_evidence_complete'])",
+        "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"
+      ],
+      "members": [
+        "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"
+      ],
+      "requirements": [
+        "5.3/AC-8"
+      ],
+      "required_integration": [
+        "Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution"
+      ],
+      "decision_reasons": [
+        "Eigenständige konkrete Fach-/Sicherheits-/Transaktions-/Prozessbeobachtung. Ähnliche Statuscodes allein begründen keine Gleichwertigkeit."
+      ],
+      "boundary_only": false,
+      "primary_member": "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement",
+      "primary_test_type": "tool/infrastructure",
+      "counting": "infrastructure",
+      "supplementary_members": [],
+      "risks": [
+        "tooling/infrastructure regression"
+      ]
     }
-  ,
-    "INF-53d4471bffccab80": {"rule": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report", "label": "PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report", "scope": "infrastructure", "input_state": {"variant": "default", "bindings": {}}, "expected_property": ["self.assertTrue(baseline.validate_frontend_report(path, expected, 100))", "self.assertEqual(baseline.validate_frontend_report(path, expected, 100), [])", "self.assertTrue(baseline.validate_frontend_report(path, expected, 100))"], "members": ["SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report"], "requirements": ["5.3/AC-8"], "required_integration": ["Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution"], "decision_reasons": ["Eigenständige konkrete Fach-/Sicherheits-/Transaktions-/Prozessbeobachtung. Ähnliche Statuscodes allein begründen keine Gleichwertigkeit."], "boundary_only": false, "primary_member": "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report", "primary_test_type": "tool/infrastructure", "counting": "infrastructure", "supplementary_members": [], "risks": ["tooling/infrastructure regression"]},
-    "INF-328a4218e3c195ac": {"rule": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement", "label": "PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement", "scope": "infrastructure", "input_state": {"variant": "default", "bindings": {}}, "expected_property": ["self.assertEqual(data['status'], 'failed')", "self.assertTrue(data['runs'][0]['groups'][0]['validation_errors'])", "self.assertFalse(stale_report.exists(), 'old report must be removed before execution')", "self.assertFalse(data['summary']['local_evidence_complete'])", "self.assertEqual(baseline.main(['--output', str(output), '--cache-note', 'fixture']), 1)"], "members": ["SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement"], "requirements": ["5.3/AC-8"], "required_integration": ["Python stubbed command/tool regression is supplementary to actual release/database lifecycle and full-build execution"], "decision_reasons": ["Eigenständige konkrete Fach-/Sicherheits-/Transaktions-/Prozessbeobachtung. Ähnliche Statuscodes allein begründen keine Gleichwertigkeit."], "boundary_only": false, "primary_member": "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement", "primary_test_type": "tool/infrastructure", "counting": "infrastructure", "supplementary_members": [], "risks": ["tooling/infrastructure regression"]}
   },
   "semantic_assignments": {
     "SC:BE:AccessVersionsIT#kontoanlageUndIdentitaetNutzenInBeidenRichtungenDenselbenBestand:3d437bb4e412": {
@@ -162605,10 +163341,19 @@
         "FE-abe8d9a4d83c59fc"
       ],
       "reason": "Explicit reviewed primary evidence; no ID split or denominator change. The isolated rule is observed through production functions/templates; real browser/integration observations remain required."
+    },
+    "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {
+      "canonical_scenarios": [
+        "INF-53d4471bffccab80"
+      ],
+      "reason": "Explizit geprüfte Messwerkzeugregression; ausschließlich Infrastruktur, keine Erhöhung des Fachnenners."
+    },
+    "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {
+      "canonical_scenarios": [
+        "INF-328a4218e3c195ac"
+      ],
+      "reason": "Explizit geprüfte Messwerkzeugregression; ausschließlich Infrastruktur, keine Erhöhung des Fachnenners."
     }
-  ,
-    "SC:PY:test_test_baseline:BaselineTest#test_frontend_requires_fresh_complete_identifiable_successful_report": {"canonical_scenarios": ["INF-53d4471bffccab80"], "reason": "Explizit geprüfte Messwerkzeugregression; ausschließlich Infrastruktur, keine Erhöhung des Fachnenners."},
-    "SC:PY:test_test_baseline:BaselineTest#test_exit_zero_without_new_frontend_report_never_counts_as_measurement": {"canonical_scenarios": ["INF-328a4218e3c195ac"], "reason": "Explizit geprüfte Messwerkzeugregression; ausschließlich Infrastruktur, keine Erhöhung des Fachnenners."}
   },
   "browser_inner_loops": [
     {
@@ -164798,37 +165543,37 @@
     "status": "execution-verified",
     "reason": "Exact successful Angular/Vitest cases and source hashes; explicit canonical primary/additional roles; all browser members and integration requirements retained; no E2E assertions removed.",
     "files": {
-  "frontend/src/app/expenses/expenses.spec.ts": "140ff6426c6d7e4fb3661fba1877ce2ba74535c62ec5ec7199f543d6154cebbb",
-  "frontend/src/app/login/login.spec.ts": "8bd4e438c3bd9c23b2f0cef33644790606295a1c0b72437a260e31c8bfa8958f",
-  "frontend/src/app/month/month-summary.spec.ts": "b59f5842d788687d0af6fb6ba7b5677a6a4ac4681536fee0ae8fa0ebc5cd973a",
-  "frontend/src/app/month/month.spec.ts": "a83b575a0a739f2b63897a67555dd4b314ac701608ecf2288fef2252999489e0",
-  "frontend/src/app/registration/registration.spec.ts": "c4e781717a93383604d2f9c2fb9df995b9acf51434af5b2cfd869e35ca19118e",
-  "frontend/src/app/savings-goals/savings-actions.spec.ts": "43c63e2a342a5e3d2fa4cad146dd9591d0823ffc3f5ffacd48acc18d9be1c06e",
-  "frontend/src/app/savings-goals/savings-goals.spec.ts": "bd3283c10cba4d20d978f9a5ff772cba5f1a3b5b9736cf757f4b4c191b0168e8",
-  "frontend/src/app/session/finance-lifecycle.spec.ts": "143b68acdb216aafc8da43a7bcf7e811ce5001b6f9fcc8e0a47783f68ec57428",
-  "frontend/src/app/session/navigation.spec.ts": "f3962469ae4ff10e1d02169ce523be02bdafc1a17af56089b48cdebfa237131a",
-  "frontend/src/app/session/session.spec.ts": "90b7e8263fb34df618fda1ec776caab70a56ad94c523cb20bbc69a963c440e08",
-  "frontend/src/app/shared/money.spec.ts": "0ad2879175cc181b7c25613b9421b6d82787421c694b785e149dac89ea3c9a64",
-  "frontend/src/app/shared/savings-progress.spec.ts": "70e81f137733776e99ef9066e9f37993eb6c65124c488fec1fccf4cfd90c05d1"
-},
+      "frontend/src/app/expenses/expenses.spec.ts": "140ff6426c6d7e4fb3661fba1877ce2ba74535c62ec5ec7199f543d6154cebbb",
+      "frontend/src/app/login/login.spec.ts": "8bd4e438c3bd9c23b2f0cef33644790606295a1c0b72437a260e31c8bfa8958f",
+      "frontend/src/app/month/month-summary.spec.ts": "b59f5842d788687d0af6fb6ba7b5677a6a4ac4681536fee0ae8fa0ebc5cd973a",
+      "frontend/src/app/month/month.spec.ts": "a83b575a0a739f2b63897a67555dd4b314ac701608ecf2288fef2252999489e0",
+      "frontend/src/app/registration/registration.spec.ts": "c4e781717a93383604d2f9c2fb9df995b9acf51434af5b2cfd869e35ca19118e",
+      "frontend/src/app/savings-goals/savings-actions.spec.ts": "43c63e2a342a5e3d2fa4cad146dd9591d0823ffc3f5ffacd48acc18d9be1c06e",
+      "frontend/src/app/savings-goals/savings-goals.spec.ts": "bd3283c10cba4d20d978f9a5ff772cba5f1a3b5b9736cf757f4b4c191b0168e8",
+      "frontend/src/app/session/finance-lifecycle.spec.ts": "143b68acdb216aafc8da43a7bcf7e811ce5001b6f9fcc8e0a47783f68ec57428",
+      "frontend/src/app/session/navigation.spec.ts": "f3962469ae4ff10e1d02169ce523be02bdafc1a17af56089b48cdebfa237131a",
+      "frontend/src/app/session/session.spec.ts": "90b7e8263fb34df618fda1ec776caab70a56ad94c523cb20bbc69a963c440e08",
+      "frontend/src/app/shared/money.spec.ts": "0ad2879175cc181b7c25613b9421b6d82787421c694b785e149dac89ea3c9a64",
+      "frontend/src/app/shared/savings-progress.spec.ts": "70e81f137733776e99ef9066e9f37993eb6c65124c488fec1fccf4cfd90c05d1"
+    },
     "discovery": {
       "path": "_bmad-output/implementation-artifacts/test-baseline/isolated-frontend-discovery.json",
       "status": "discovery-only",
       "files": 12
     },
     "support_files": {
-  "frontend/src/testing/component-harness.ts": "22046f10528c9c45e7665bab2ac54eccea3908b03692c00f2ecb2df785e427af",
-  "frontend/angular.json": "8db9b4478e86d960c5e5e8853eacdbd8a8eb54ff7d9be67ab016dcb6a965f467",
-  "frontend/tsconfig.spec.json": "0d895ab2b256f0d417b7332337468583917921f9ec17ebd7e560b978b7f99863",
-  "frontend/package.json": "c88003b7a78a7a5119351f0eaaa154c161f65b09d114baed744d0f1277b50af1",
-  "frontend/package-lock.json": "1d03f61bd954589630361becade67af70fa4bb7266f7d95c34ba80ccb62a72f8"
-},
+      "frontend/src/testing/component-harness.ts": "22046f10528c9c45e7665bab2ac54eccea3908b03692c00f2ecb2df785e427af",
+      "frontend/angular.json": "8db9b4478e86d960c5e5e8853eacdbd8a8eb54ff7d9be67ab016dcb6a965f467",
+      "frontend/tsconfig.spec.json": "0d895ab2b256f0d417b7332337468583917921f9ec17ebd7e560b978b7f99863",
+      "frontend/package.json": "c88003b7a78a7a5119351f0eaaa154c161f65b09d114baed744d0f1277b50af1",
+      "frontend/package-lock.json": "1d03f61bd954589630361becade67af70fa4bb7266f7d95c34ba80ccb62a72f8"
+    },
     "execution": {
-  "report": "_bmad-output/implementation-artifacts/test-baseline/story-5-3/vitest-results.json",
-  "sha256": "2b2bbe4b2d82da8ed3cb8ba4203289c1b8d7d0eb6e0f7f9c8c5aca915fa4e205",
-  "command": "npm --prefix frontend run test -- --reporters=json --output-file=/tmp/story53-review-final-results.json",
-  "passed_tests": 324
-},
+      "report": "_bmad-output/implementation-artifacts/test-baseline/story-5-3/vitest-results.json",
+      "sha256": "2b2bbe4b2d82da8ed3cb8ba4203289c1b8d7d0eb6e0f7f9c8c5aca915fa4e205",
+      "command": "npm --prefix frontend run test -- --reporters=json --output-file=/tmp/story53-review-final-results.json",
+      "passed_tests": 324
+    },
     "reviewed_cases": {
       "FE:isolated:8c08c8706beae269": {
         "path": "frontend/src/app/expenses/expenses.spec.ts",
@@ -167769,7 +168514,267 @@
     }
   },
   "browser_reduction_evidence": {
-  "path": "_bmad-output/implementation-artifacts/test-baseline/story-5-3/browser-reduction.json",
-  "sha256": "e94d4fbf5a23be744706f3b69e2a87c545de552e1a7afdbe1148d65133df7c89"
-}
+    "path": "_bmad-output/implementation-artifacts/test-baseline/story-5-3/browser-reduction.json",
+    "sha256": "e94d4fbf5a23be744706f3b69e2a87c545de552e1a7afdbe1148d65133df7c89"
+  },
+  "story_5_4_integration_setup": {
+    "status": "Lokale Abschlussserie bestanden. GitHub-CI noch offen.",
+    "scope": "Only immutable build artifacts and execution assignment changed. All 79 real process/PostgreSQL cases and every historical canonical scenario ID remain. No product case removed.",
+    "source_sha256": {
+      "scripts/build-reference-release.sh": "4e3f7b771a34895bd49b273ee31a5285422b52119102bff1715980e58fc8c32f",
+      "scripts/release_artifacts.py": "cb1068307b05a7ed954f5c2792ba28c62e3ab65cfd324df9fb8f45e0b624c286",
+      "scripts/api-release.py": "29da549bd642c9735e257653577f49890a80f042803f48cd7099c6dabab5000d",
+      "scripts/ApiReleaseDatabase.java": "0a2c0af4697f4f17c4fd48de032ea9e293d924d18a18d8ddde3dd57282a70228",
+      "scripts/tests/test_reference_release.py": "1b592fa7daa4a36437f7abb6d1c5d2ceaafc51439df98a1bab59c191e96aadd1",
+      "scripts/tests/test_release_artifacts.py": "9b9d587cb411338405a4fa71318fcdeea0a0799f1a484e2cbf03f05928fb3ce0",
+      "scripts/tests/test_test_baseline.py": "d25b58087b558504af3341acfd6d1d8a75dd85b28e7eaade222d08f3339c1a84",
+      "scripts/test-baseline.py": "26816d2cc899b53dd36bd7d28304b1ff008322466522c43e3af8d273eb235de2",
+      "backend/pom.xml": "05b46693d31d1cc28d184b58cf9884b12bbb48f623f1ebaed21ba09e7c44f65f",
+      ".github/workflows/ci.yml": "5586e47b6e6b5e2298becd2ceeb7bde8b6686cebfc3d862c632ed25934a20429",
+      "backend/src/test/java/de/linus/tnbp/versions/ReleaseTransitionIT.java": "70b16503fec322cc636fa2f0acbaa8065ee94e2c30e12a49a01c36ba35f510a9",
+      "backend/src/test/java/de/linus/tnbp/versions/AdministrativeSerializationIT.java": "6b16e2b4c0e3a264c6aa10234f19656f4e40eb7f5c07384f954518a90467e33d",
+      "backend/src/test/java/de/linus/tnbp/versions/ReleaseFixtureCleanupIT.java": "1a55c7abd94bab266aeb9718c674e1805d3320db75c27dba671c53fd792437a5",
+      "_bmad-output/implementation-artifacts/test-baseline/semantic-scenarios.py": "aa18313380cfcedc6bce9d016cd2121ed38cc815f406828d0d8703690e925e37",
+      "_bmad-output/implementation-artifacts/test-baseline/refresh-source-inventory.py": "021c549f9dd7c2fcbf1239f1a3957715854f7acda2036ba000a408ae569ac19a",
+      "backend/src/test/java/de/linus/tnbp/monthlysurplus/MonthlySelectionIT.java": "00f012c8bfb30f5d344ad0a2a6e9654d79997b66ab90bd14a8330a9d2fcdd7f2"
+    },
+    "ci_assignment": {
+      "backend": "all Surefire plus Failsafe *IT and MonthlyAutomationE2eServerTest except four retirement classes",
+      "backend-retirement": "ApiVersionStateIT, ApiRetirementIT, ReleaseTransitionIT, AdministrativeSerializationIT; Surefire alone skipped"
+    },
+    "auxiliary_python_cases": {
+      "before": 44,
+      "current": 69,
+      "additional": 25,
+      "business_denominator_effect": 0,
+      "classification": "tool/infrastructure; supplementary to historical semantic inventory",
+      "additional_fixtures": [
+        "PY:test_reference_release:ReferenceReleaseTest#test_cold_dependency_download_is_published_under_final_key_without_rebuild",
+        "PY:test_reference_release:ReferenceReleaseTest#test_contract_changed_during_build_never_publishes",
+        "PY:test_reference_release:ReferenceReleaseTest#test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency",
+        "PY:test_reference_release:ReferenceReleaseTest#test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper",
+        "PY:test_reference_release:ReferenceReleaseTest#test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths",
+        "PY:test_reference_release:ReferenceReleaseTest#test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks",
+        "PY:test_reference_release:ReferenceReleaseTest#test_real_historical_maven_reports_java_home_configuration_and_effective_repository",
+        "PY:test_reference_release:ReferenceReleaseTest#test_relative_configuration_and_repository_keep_project_working_directory",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_identical_inputs_reuse_verified_immutable_bytes",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_each_source_revision_contract_tool_configuration_or_option_change_invalidates",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_modified_missing_extra_or_unsafe_entries_fail_closed",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_unsafe_root_lock_and_symlink_parent_are_rejected",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_build_failure_never_publishes_partial_and_retry_rebuilds",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_parallel_callers_publish_one_complete_build",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_lock_wait_is_bounded",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_failed_compilation_does_not_publish",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_sigterm_cleans_partial_build_and_releases_lock",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_wrong_owner_and_unsafe_builder_outputs_are_rejected",
+        "PY:test_release_artifacts:ReleaseArtifactsTest#test_guard_rejects_ambient_compiler_options_without_exposing_values",
+        "PY:test_test_baseline:BaselineTest#test_ci_backend_commands_partition_all_current_invocations_once",
+        "PY:test_test_baseline:BaselineTest#test_unit_only_skip_preserves_standard_maven_skip_default",
+        "PY:test_test_baseline:BaselineTest#test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases",
+        "PY:test_reference_release:ReferenceReleaseTest#test_maven_retry_timestamps_are_outputs_and_do_not_poison_cache"
+      ]
+    },
+    "source_aliases": {
+      "scripts/tests/test_reference_release.py#ReferenceReleaseTest.test_every_result_is_fresh_even_if_a_previous_cache_was_changed": "scripts/tests/test_reference_release.py#ReferenceReleaseTest.test_identical_inputs_reuse_and_manipulated_artifact_is_rejected"
+    },
+    "evidence": "_bmad-output/implementation-artifacts/story-5-4-testnachweise.md",
+    "auxiliary_backend_cases": {
+      "additional": 3,
+      "classification": "tool/infrastructure",
+      "business_denominator_effect": 0,
+      "fixtures": [
+        "BE:ReleaseFixtureCleanupIT#cleanupBearbeitetWeitereKinderTrotzVorherigerFehler",
+        "BE:ReleaseFixtureCleanupIT#timeoutBeendetUndReaptDasAbsichtlichBlockierteKind",
+        "BE:ReleaseFixtureCleanupIT#timeoutBeendetAuchDieTatsaechlicheNachkommenschaft"
+      ]
+    },
+    "source_delta_proof": "review1-evidence.tar.gz: aktualisierte vollständige Prüfserie. Danach ausschließlich Java-25-Setup und vollständiger Checkout im Python-CI-Job ergänzt.",
+    "auxiliary_case_ids": [
+      "BE:ReleaseFixtureCleanupIT#cleanupBearbeitetWeitereKinderTrotzVorherigerFehler",
+      "BE:ReleaseFixtureCleanupIT#timeoutBeendetUndReaptDasAbsichtlichBlockierteKind",
+      "BE:ReleaseFixtureCleanupIT#timeoutBeendetAuchDieTatsaechlicheNachkommenschaft",
+      "PY:test_reference_release:ReferenceReleaseTest#test_cold_dependency_download_is_published_under_final_key_without_rebuild",
+      "PY:test_reference_release:ReferenceReleaseTest#test_contract_changed_during_build_never_publishes",
+      "PY:test_reference_release:ReferenceReleaseTest#test_reference_function_invalidates_changed_revision_contract_configuration_and_dependency",
+      "PY:test_reference_release:ReferenceReleaseTest#test_historical_wrapper_and_distribution_are_bound_instead_of_checkout_wrapper",
+      "PY:test_reference_release:ReferenceReleaseTest#test_effective_settings_toolchains_and_repository_bytes_at_unchanged_paths",
+      "PY:test_reference_release:ReferenceReleaseTest#test_interrupted_reference_build_kills_descendants_cleans_staging_and_unlocks",
+      "PY:test_reference_release:ReferenceReleaseTest#test_real_historical_maven_reports_java_home_configuration_and_effective_repository",
+      "PY:test_reference_release:ReferenceReleaseTest#test_relative_configuration_and_repository_keep_project_working_directory",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_identical_inputs_reuse_verified_immutable_bytes",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_each_source_revision_contract_tool_configuration_or_option_change_invalidates",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_modified_missing_extra_or_unsafe_entries_fail_closed",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_unsafe_root_lock_and_symlink_parent_are_rejected",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_build_failure_never_publishes_partial_and_retry_rebuilds",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_parallel_callers_publish_one_complete_build",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_lock_wait_is_bounded",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_real_jdbc_helper_compiles_reuses_and_starts_without_source_launcher",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_function_invalidates_real_toolchain_configuration_environment_and_options",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_jdbc_failed_compilation_does_not_publish",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_sigterm_cleans_partial_build_and_releases_lock",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_wrong_owner_and_unsafe_builder_outputs_are_rejected",
+      "PY:test_release_artifacts:ReleaseArtifactsTest#test_guard_rejects_ambient_compiler_options_without_exposing_values",
+      "PY:test_test_baseline:BaselineTest#test_ci_backend_commands_partition_all_current_invocations_once",
+      "PY:test_test_baseline:BaselineTest#test_unit_only_skip_preserves_standard_maven_skip_default",
+      "PY:test_test_baseline:BaselineTest#test_reviewed_source_alias_cannot_hide_missing_unknown_or_duplicate_cases",
+      "PY:test_reference_release:ReferenceReleaseTest#test_maven_retry_timestamps_are_outputs_and_do_not_poison_cache"
+    ],
+    "historical_source_cases": 1106,
+    "current_source_cases": 1134,
+    "execution_assignment_by_class": {
+      "MonthlySurplusTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "ExpenseTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "SavingsGoalTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "FinanceApplicationTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "ArchitectureTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "RegistrationEmailTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "SessionTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "RegistrationTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "BudgetTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "MoneyTest": {
+        "plugin": "surefire",
+        "job": "backend"
+      },
+      "MonthlyCorrectionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyDeletionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyPendingIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlySurplusIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlySelectionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ApiVersionStateIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "AdministrativeSerializationIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ApiRetirementIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ReleaseTransitionIT": {
+        "plugin": "failsafe",
+        "job": "backend-retirement"
+      },
+      "ReleaseFixtureCleanupIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SignedProgressIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SavingsGoalV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SavingsGoalIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "FinanceCoordinationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "FinanceMigrationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "BudgetV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthSummaryIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ExpenseIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "BudgetIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "ExpenseV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthSummaryV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "MonthlyAutomationE2eServerTest": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "AccessVersionsIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SessionIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "RegistrationIT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "RegistrationV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      },
+      "SessionV2IT": {
+        "plugin": "failsafe",
+        "job": "backend"
+      }
+    }
+  },
+  "source_case_aliases": {
+    "PY:test_reference_release:ReferenceReleaseTest#test_identical_inputs_reuse_and_manipulated_artifact_is_rejected": "PY:test_reference_release:ReferenceReleaseTest#test_every_result_is_fresh_even_if_a_previous_cache_was_changed"
+  }
 }

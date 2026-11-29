@@ -9,6 +9,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
       - run: python3 -m unittest discover -s scripts/tests -v
   contract:
     runs-on: ubuntu-24.04
@@ -55,7 +62,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: ./backend/mvnw -B -f backend/pom.xml verify '-Dit.test=*IT,!ApiVersionStateIT,!ApiRetirementIT,!ReleaseTransitionIT,!AdministrativeSerializationIT'
+      - run: ./backend/mvnw -B -f backend/pom.xml verify '-Dit.test=*IT,MonthlyAutomationE2eServerTest,!ApiVersionStateIT,!ApiRetirementIT,!ReleaseTransitionIT,!AdministrativeSerializationIT'
   backend-retirement:
     runs-on: ubuntu-24.04
     steps:
@@ -67,7 +74,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: ./backend/mvnw -B -f backend/pom.xml verify -Dit.test=ApiVersionStateIT,ApiRetirementIT,ReleaseTransitionIT,AdministrativeSerializationIT
+      - run: ./backend/mvnw -B -f backend/pom.xml verify -DskipUnitTests=true -Dit.test=ApiVersionStateIT,ApiRetirementIT,ReleaseTransitionIT,AdministrativeSerializationIT
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

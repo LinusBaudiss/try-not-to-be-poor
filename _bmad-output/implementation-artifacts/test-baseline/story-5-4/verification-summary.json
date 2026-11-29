@@ -1,0 +1,663 @@
+{
+  "status": "all local verification passed",
+  "main_source_identity_sha256": "0133022f2798c186a94dd5af67aa3a71e6332aacdb161c0fde64e68342631438",
+  "final_source_identity_sha256": "380f8a8070ea92d586cd55405433c29b6169b76d85e282a505202f4a373cb68b",
+  "source_delta": {
+    "changed_files": [
+      "backend/pom.xml",
+      "backend/src/test/java/de/linus/tnbp/versions/ReleaseFixtureCleanupIT.java",
+      "scripts/tests/test_test_baseline.py"
+    ],
+    "verify_and_both_ci_plugin_configurations_identical": true,
+    "standard_skipTests_before": false,
+    "standard_skipTests_after": true,
+    "note": "Original main-series fingerprints retained. POM alias and two new infrastructure cases are separately bound; no claim of identical raw source fingerprints.",
+    "boot_inf_runtime_entries_identical": true,
+    "runtime_entry_count": 256
+  },
+  "main_groups": [
+    {
+      "name": "python",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "seconds": 18.249994574987795,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "53b88f8055a208334b1af7fb29b9153e0762eb5a4b1e0840a92cfad23cbbd236"
+    },
+    {
+      "name": "critical-v10",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-DskipUnitTests=true",
+        "-Dit.test=ReleaseTransitionIT#nurNeuerReleaseDarfVorV10InitialisierenFehlenderNachweisNachV10SperrtJedenStart"
+      ],
+      "seconds": 27.01638448498852,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "bdec82975ecceb8b6ad30b2f6ccfff00d7a775efec0240869140d0e54684c0bd",
+      "surefire": {
+        "invocations": 0,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 1,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "critical-marker",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-DskipUnitTests=true",
+        "-Dit.test=ReleaseTransitionIT#echtesAelteresBinaryBrauchtExaktenPruefstandUndMarkerVerhindertJedenRueckfall"
+      ],
+      "seconds": 69.74781215199619,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "6adc1209f4255fbb26af60e037010334f43cb191329cd518d303b02e956a9b31",
+      "surefire": {
+        "invocations": 0,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 1,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "critical-administration",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-DskipUnitTests=true",
+        "-Dit.test=AdministrativeSerializationIT#zweiVerzeichnisseUndDbAliasKoennenMigrationUndStartNichtUeberlappen"
+      ],
+      "seconds": 22.858541519002756,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "fd695ba2b917f3f9714d4f1928d4324b47ed69444413fd4c982a2045bd0be8a5",
+      "surefire": {
+        "invocations": 0,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 2,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "ci-regular",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-Dit.test=*IT,MonthlyAutomationE2eServerTest,!ApiVersionStateIT,!ApiRetirementIT,!ReleaseTransitionIT,!AdministrativeSerializationIT"
+      ],
+      "seconds": 56.07644060401071,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "1d5f03770e51af6ac080f040762861bc9970a73d8210976fa829aae46791085b",
+      "surefire": {
+        "invocations": 73,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 349,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "local-verify",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify"
+      ],
+      "seconds": 859.0084166899906,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "6a39f196f85e2be67078df862c552aa298380053b3804782809c30b3f1b5e20d",
+      "surefire": {
+        "invocations": 73,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 434,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "ci-retirement",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-DskipUnitTests=true",
+        "-Dit.test=ApiVersionStateIT,ApiRetirementIT,ReleaseTransitionIT,AdministrativeSerializationIT"
+      ],
+      "seconds": 820.9785484070017,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "f8be235d576bfce5f4150f5a940e99a01f107117d997972c0333e14444d171c4",
+      "surefire": {
+        "invocations": 0,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 85,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "clean-python",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "seconds": 18.249502338992897,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "30d9b119ea63ea4f8b1b853d35b8e94ba8ff6e708e61b3f14e4ab2ff35d92ca5"
+    },
+    {
+      "name": "clean-contract",
+      "argv": [
+        "./scripts/check-contract.sh"
+      ],
+      "seconds": 17.94888973000343,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "be254525929b2f11e067a0b979c8ea5b14524c37b3d9f468c07e141c1d18f6c7"
+    },
+    {
+      "name": "clean-frontend",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "test",
+        "--",
+        "--reporters=json",
+        "--output-file=/home/linus/dev/try-not-to-be-poor/.local/test-baseline/story-5-4-final/clean-frontend-results.json"
+      ],
+      "seconds": 7.831762679998064,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "0c8b05cb0229675cc7114b6cbf9401281c7cf06c7b7037749e4d7ba2d82ebc1f"
+    },
+    {
+      "name": "clean-backend",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify"
+      ],
+      "seconds": 859.9076689650101,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "ec4e5ee6b1656153da2008b5cf796c80101372366cf0607b059ba415140c1682",
+      "surefire": {
+        "invocations": 73,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 434,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "clean-browser",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "e2e",
+        "--",
+        "--forbid-only",
+        "--reporter=list,json"
+      ],
+      "seconds": 257.18531955601065,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "02a1d691fe67796d329f093dc22bff7aa7d1bc7ce85d720e7c9d5e534363c2ea"
+    },
+    {
+      "name": "clean-transition",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "e2e:transition",
+        "--",
+        "--forbid-only",
+        "--reporter=list,json"
+      ],
+      "seconds": 113.46732722100569,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "0c9f2f22add3c2c8df42ffa5963891bd671018adcc7852e1a3572091f6cdc6e6"
+    },
+    {
+      "name": "clean-automation",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "e2e:automation",
+        "--",
+        "--forbid-only",
+        "--reporter=list,json"
+      ],
+      "seconds": 121.8613263110019,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "0f809eaef9cbedeeed3b0d72ce94849768dcb705bbd18ab28ddc0d2cd69f66e1"
+    }
+  ],
+  "delta_groups": [
+    {
+      "name": "python-pom-regression",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_test_baseline.py",
+        "-v"
+      ],
+      "seconds": 0.9165335370053072,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "66fc9639b7ed5360cff2774e1323c6e2d8247bcb461c41c899f9bdbbeb6ebb10"
+    },
+    {
+      "name": "cleanup-infrastructure",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-DskipUnitTests=true",
+        "-Dit.test=ReleaseFixtureCleanupIT"
+      ],
+      "seconds": 8.180551752011525,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "48c63e293445707731d368a2031953270ed4de4dde3d3f71345af83da2aa20ff",
+      "surefire": {
+        "invocations": 0,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 2,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "ci-regular-corrected",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "verify",
+        "-Dit.test=*IT,MonthlyAutomationE2eServerTest,!ApiVersionStateIT,!ApiRetirementIT,!ReleaseTransitionIT,!AdministrativeSerializationIT"
+      ],
+      "seconds": 55.97697989799781,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "7ed12b7af9ea32a6d7373a7f7eb4cb60c187dd6e186605cdfc3caeac38c3850e",
+      "surefire": {
+        "invocations": 73,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      },
+      "failsafe": {
+        "invocations": 351,
+        "failures": 0,
+        "skipped": 0,
+        "duplicate_executions": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "package-standard-skip",
+      "argv": [
+        "./backend/mvnw",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "package",
+        "-DskipTests=true"
+      ],
+      "seconds": 7.428243171001668,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "b8495e618ad22892a864ef7d2b36257168e91fea3c4fd9e987b7537d85b0b80d"
+    },
+    {
+      "name": "transition-after-default-fix",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "e2e:transition",
+        "--",
+        "--forbid-only",
+        "--reporter=list,json"
+      ],
+      "seconds": 108.80621102800069,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "cfdb6baeb21881b5bf43bf582f6f91875e0aadd7586a61bbdf484a7a43eb57e5"
+    },
+    {
+      "name": "automation-after-default-fix",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "e2e:automation",
+        "--",
+        "--forbid-only",
+        "--reporter=list,json"
+      ],
+      "seconds": 118.9534489439975,
+      "exit_code": 0,
+      "validation_errors": [],
+      "input_identity_valid": true,
+      "new_temporary_case_folders": [],
+      "log_sha256": "ae3ecead1b9d37f0cf1815ffcd5f92f97cd1ed9d695245bec4fdf3fb2420d90d"
+    }
+  ],
+  "process_pair_runs": [
+    {
+      "group": "local-verify",
+      "classes": [
+        {
+          "class": "ReleaseTransitionIT",
+          "tests": 59,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 602.842
+        },
+        {
+          "class": "AdministrativeSerializationIT",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 198.433
+        }
+      ],
+      "seconds": 801.275,
+      "cache_entries_before": 7,
+      "cache_entries_after": 8
+    },
+    {
+      "group": "ci-retirement",
+      "classes": [
+        {
+          "class": "ReleaseTransitionIT",
+          "tests": 59,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 609.847
+        },
+        {
+          "class": "AdministrativeSerializationIT",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 198.701
+        }
+      ],
+      "seconds": 808.548,
+      "cache_entries_before": 8,
+      "cache_entries_after": 10
+    },
+    {
+      "group": "clean-backend",
+      "classes": [
+        {
+          "class": "ReleaseTransitionIT",
+          "tests": 59,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 603.586
+        },
+        {
+          "class": "AdministrativeSerializationIT",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 198.803
+        }
+      ],
+      "seconds": 802.389,
+      "cache_entries_before": 0,
+      "cache_entries_after": 2
+    }
+  ],
+  "process_pair_median_seconds": 802.389,
+  "process_pair_reference_seconds": 1145.868,
+  "process_pair_saving_seconds": 343.4789999999999,
+  "process_pair_reduction_percent": 29.9754421975306,
+  "complete_reference_median_seconds": 1755.1326350740055,
+  "complete_target_seconds": 1228.5928445518039,
+  "complete_clean_single_run_seconds": 1396.4821252790134,
+  "complete_clean_single_run_gap_seconds": 167.88928072720955,
+  "complete_final_three_measurement_median": null,
+  "complete_target_proven": false,
+  "semantic_validation": {
+    "source_cases": 1106,
+    "source_groups": 1944,
+    "canonical_scenarios": 1635,
+    "inner_browser_loops": 99,
+    "semantic_review_complete": true,
+    "by_scope": {
+      "backend": {
+        "business_scenarios": 1096,
+        "unit_component_scenarios": 168,
+        "unit_component_percent": 15.33,
+        "types_including_infrastructure": {
+          "HTTP/PostgreSQL": 733,
+          "PostgreSQL": 82,
+          "architecture": 27,
+          "process/PostgreSQL": 113,
+          "tool/infrastructure": 1,
+          "unit": 168
+        }
+      },
+      "frontend": {
+        "business_scenarios": 467,
+        "unit_component_scenarios": 234,
+        "unit_component_percent": 50.11,
+        "types_including_infrastructure": {
+          "browser": 233,
+          "component": 234
+        }
+      },
+      "infrastructure": {
+        "business_scenarios": 0,
+        "unit_component_scenarios": 0,
+        "unit_component_percent": null,
+        "types_including_infrastructure": {
+          "tool/infrastructure": 44
+        }
+      }
+    },
+    "cross_source_groups": 383
+  },
+  "final_resources": {
+    "checked_epoch": 1794778598.406588,
+    "project_runtime_processes": [],
+    "ports": [
+      {
+        "host": "127.0.0.1",
+        "port": 8080,
+        "available": true
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 4200,
+        "available": true
+      },
+      {
+        "host": "::1",
+        "port": 8080,
+        "available": true
+      },
+      {
+        "host": "::1",
+        "port": 4200,
+        "available": true
+      }
+    ],
+    "cache_locks_tested_free": 2,
+    "temporary_postgresql_processes": []
+  },
+  "limitations": [
+    "The diagnostic before run also executed 59 extra Surefire cases. Profile counts use only the separate 79-case Failsafe interval.",
+    "JVM lifetimes and wait intervals are inclusive and overlap; do not add them.",
+    "The second process run includes conservative extra cache rebuilding after diagnostic Maven dependency resolution.",
+    "The complete clean control is one run, not a complete performance median.",
+    "The final POM alias and two new infrastructure cases have a separate source fingerprint and explicit equivalence proof; no retroactive identical-source claim.",
+    "Actual hosted GitHub CI was not invoked; its exact commands were run locally."
+  ]
+}

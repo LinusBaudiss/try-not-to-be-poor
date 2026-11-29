@@ -731,9 +731,34 @@ python3 scripts/test-baseline.py \
   --cache-note 'Abhängigkeiten und Chromium zuvor geladen; Hostlast und Ressourcenlimits hier konkret beschreiben'
 ```
 
-Historische Rohbelege sind im [geprüften Nachweisarchiv](_bmad-output/implementation-artifacts/test-baseline/ARCHIVE.md) erhalten; dort stehen Download, Hashprüfung und sicheres Entpacken. Neue lokale Läufe unter `.local/test-baseline/` sind ignoriert. Der Ausgabepfad muss neu sein. Der Befehl führt **Warm-up → drei vollständige Messungen → bereinigten Lauf** aus. Jeweils in dieser Reihenfolge: Python, vollständiger Vertragscheck (beide Versionen, Generatoren, Java-/TypeScript-Kompilierung und SPA), Backend-`verify`, Browser normal, Übergang, Automatik. Ein neuer Frontend-Unitbefehl existiert noch nicht und muss nach Einführung ergänzt werden. Downloads und wiederholte Builds bleiben innerhalb der Gruppenzeit; Erstdownloads vorher als gesonderten Setupversuch dokumentieren. Alle Abhängigkeitscaches bleiben erhalten. Der letzte Lauf entfernt nur die im Ergebnis angegebenen Build-/Testausgaben, keine Datenbanken oder Abhängigkeitscaches.
+Historische Rohbelege sind im [geprüften Nachweisarchiv](_bmad-output/implementation-artifacts/test-baseline/ARCHIVE.md) erhalten; dort stehen Download, Hashprüfung und sicheres Entpacken. Neue lokale Läufe unter `.local/test-baseline/` sind ignoriert. Der Ausgabepfad muss neu sein. Der Befehl führt **Warm-up → drei vollständige Messungen → bereinigten Lauf** aus. Jeweils in dieser Reihenfolge: Python, vollständiger Vertragscheck (beide Versionen, Generatoren, Java-/TypeScript-Kompilierung und SPA), Frontend-Unit-/Komponententests, Backend-`verify`, Browser normal, Übergang, Automatik. Downloads und wiederholte Builds bleiben innerhalb der Gruppenzeit; Erstdownloads vorher als gesonderten Setupversuch dokumentieren. Alle Abhängigkeitscaches bleiben erhalten. Der letzte Lauf entfernt die im Ergebnis angegebenen Build-/Testausgaben einschließlich `.cache/release-artifacts`, keine Datenbanken oder Abhängigkeitscaches.
 
 `results.json` enthält Revision/Dirty-Status, Umgebung, ausgeführte Befehle, Einzelzeiten, Fehlerstatus, Median ausschließlich erfolgreicher vollständiger Messungen sowie `target_seconds` (70 % des festen Story-5.1-Referenzmedians, derzeit 1228,593 Sekunden) und `target_met` (nur bei vollständiger Messserie bewertet). Logs bleiben je Gruppe erhalten; optionale Vertragsphasendateien unterscheiden Abhängigkeitssetup, Validierung/Generierung und Kompilierung einschließlich des zusätzlichen SPA-`prebuild`. Diese Phasen sind inklusive Teilzeiten, keine reinen Compiler-/CPU-Kosten. `--preflight-only` prüft Voraussetzungen ohne Prüfgruppen; fehlende Werkzeuge/Ports führen zu Exit 2, Gruppenfehler zu Exit 1. Der erste Gruppenfehler beendet die Serie und bleibt als Fehlversuch erhalten; anschließend neuen Ausgabepfad verwenden. Gruppen haben eine Zweistunden-Grenze; Abbruch/Timeout beendet ihre Prozessgruppe und liefert keinen Leistungsnachweis. Messergebnisse immer zusammen mit Revision und Eingabeprüfsummen beurteilen; für endgültige Vergleiche einen sauberen veröffentlichten Referenz-/Zielstand verwenden.
+
+`scripts/build-reference-release.sh` baut den fest gepinnten älteren Release einmal und
+liefert danach ausschließlich inhaltsgeprüfte Artefakte aus `.cache/release-artifacts`.
+Der private Cache (Verzeichnisse 0700, Artefakte/Manifest 0400, Sperrdateien 0600)
+ermittelt vor jeder Cacheentscheidung den tatsächlichen Buildkontext über den gepinnten
+Wrapper; alternative Settings/Toolchains und das effektive Repository werden ebenfalls
+inhaltlich gebunden. Relative Optionen behalten das Projektverzeichnis als Ausgangspunkt.
+Der Schlüssel bindet Eingangsrevision, unveränderliche Referenzquellen, aktuelle Verträge,
+Buildskript, Maven-/Java-/Compilerimplementierung, Optionen, Abhängigkeitsbytes und
+relevante Konfiguration. Der unveränderte administrative JDBC-Helfer wird mit eigener
+Quell-/Toolchain-/Compilerkonfigurationsbindung kompiliert. Manifest und Schlüssel
+enthalten ausschließlich Prüfsummen; Zugangsdaten werden nicht protokolliert.
+Jeder Treffer prüft Dateityp, Eigentümer, Rechte und Inhalt erneut. Manipulation,
+Symlinks, fehlende Dateien oder unsichere Rechte führen zum sicheren Abbruch mit
+Diagnose; fehlende Schlüssel werden unter begrenzter Sperre atomar aufgebaut.
+Konten, Fallzustand, Verbindungen, Zertifikate und Prozesse werden nie wiederverwendet.
+
+Für einen gesonderten Lauf mit vollständig neu aufgebauten Release-/JDBC-Artefakten
+nach Abschluss aller laufenden Prüfungen `.cache/release-artifacts` löschen und den
+normalen Prüfbefehl ausführen. Der bereinigte Lauf des Messwerkzeugs erledigt dies
+automatisch und enthält die Neubaukosten. Erfolgreiche temporäre Prozessfallverzeichnisse
+werden entfernt; bei Fehlern bleiben die Diagnosen unter `/tmp/tnbp-release-it-*`.
+CI führt Surefire nur im regulären Backendjob aus; der Stilllegungsjob verwendet
+`-DskipUnitTests=true`, damit ausschließlich Surefire entfällt. Der reguläre Job
+enthält den Failsafe-Cleanup-Test `MonthlyAutomationE2eServerTest` explizit.
 
 Separat instrumentierte Backend-Abdeckung, **niemals Laufzeit-Baseline**:
 

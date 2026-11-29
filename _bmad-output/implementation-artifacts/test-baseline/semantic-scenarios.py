@@ -15,6 +15,20 @@ TEST_TYPES = {'unit', 'component', 'adapter', 'architecture', 'tool/infrastructu
               'HTTP/PostgreSQL', 'PostgreSQL', 'process/PostgreSQL', 'browser'}
 
 
+def apply_source_aliases(manifest, entries):
+    """Explizite Umbenennungen behalten historische IDs, ohne neue Fälle zu verschlucken."""
+    aliases = manifest.get('source_case_aliases', {})
+    actual = {entry['id'] for entry in entries}
+    if (not set(aliases) <= actual or not set(aliases.values()) <= set(manifest['cases'])
+            or len(set(aliases.values())) != len(aliases)):
+        raise ValueError('Ungültiger oder nicht ausgeführter Quellalias')
+    result = [{**entry, 'id': aliases[entry['id']], 'actual_source_id': entry['id']}
+              if entry['id'] in aliases else entry for entry in entries]
+    if len({entry['id'] for entry in result}) != len(result):
+        raise ValueError('Quellalias verdeckt einen weiteren Quellfall')
+    return result
+
+
 def isolated_case_id(path, title):
     return 'FE:isolated:' + hashlib.sha256((path + '#' + title).encode()).hexdigest()[:16]
 
@@ -150,6 +164,9 @@ def validate_sources(manifest):
     for name, expected in manifest['source_files_sha256'].items():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
             raise ValueError('Quelle/Fixture seit semantischem Review geändert: ' + name)
+    for name, expected in manifest.get('story_5_4_integration_setup', {}).get('source_sha256', {}).items():
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
+            raise ValueError('Integrationsaufbau seit Ausführungsreview geändert: ' + name)
 
 
 def validate(manifest):
@@ -232,6 +249,8 @@ def summary(manifest):
                                     'unit_component_percent': round(units / len(business) * 100, 2) if business else None,
                                     'types_including_infrastructure': dict(sorted(collections.Counter(c['primary_test_type'] for c in selected).items()))}
     result['cross_source_groups'] = sum(len({manifest['scenarios'][m]['primary_source'] for m in c['members']}) > 1 for c in canonical.values())
+    if 'story_5_4_integration_setup' in manifest:
+        result['story_5_4_integration_setup'] = manifest['story_5_4_integration_setup']
     return result
 
 

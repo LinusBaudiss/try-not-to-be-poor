@@ -14,7 +14,53 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
+@org.junit.jupiter.api.extension.ExtendWith(ReleaseTransitionIT.Cleanup.class)
 class ReleaseTransitionIT {
+    static final ThreadLocal<List<Path>> CASE_FOLDERS = ThreadLocal.withInitial(ArrayList::new);
+    public static final class Cleanup implements org.junit.jupiter.api.extension.AfterTestExecutionCallback {
+        @Override public void afterTestExecution(org.junit.jupiter.api.extension.ExtensionContext context) throws Exception {
+            try {
+                if (context.getExecutionException().isPresent()) return; // Keep failure diagnostics.
+                for (Path folder : CASE_FOLDERS.get()) {
+                    try (var paths = Files.walk(folder)) {
+                        for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+                    }
+                }
+            } finally { CASE_FOLDERS.remove(); }
+        }
+    }
+
+    static boolean completed(Process child, long seconds) throws Exception {
+        try {
+            if (child.waitFor(seconds, TimeUnit.SECONDS)) return true;
+        } catch (InterruptedException failure) {
+            try { terminate(child); } catch (Exception cleanup) { failure.addSuppressed(cleanup); }
+            Thread.currentThread().interrupt();
+            throw failure;
+        }
+        terminate(child);
+        return false;
+    }
+    static void terminate(Process child) throws Exception {
+        var descendants = child.descendants().toList();
+        for (var member : descendants.reversed()) member.destroyForcibly();
+        child.destroyForcibly();
+        if (!child.waitFor(10, TimeUnit.SECONDS)) throw new IllegalStateException("Kindprozess nach Timeout nicht beendet");
+        for (var member : descendants) {
+            if (member.isAlive()) member.onExit().get(10, TimeUnit.SECONDS);
+        }
+    }
+    static void terminateChildren(List<Process> children) throws Exception {
+        Exception failure = null;
+        for (var child : children) {
+            try { if (child.isAlive()) terminate(child); }
+            catch (Exception cleanup) {
+                if (failure == null) failure = cleanup;
+                else if (failure != cleanup) failure.addSuppressed(cleanup);
+            }
+        }
+        if (failure != null) throw failure;
+    }
     static final Path ROOT = Path.of(System.getProperty("user.dir")).toAbsolutePath().getParent();
     static final Path RELEASE = ROOT.resolve("backend/target/tnbp-0.1.0-SNAPSHOT.jar");
     static final JsonMapper JSON = JsonMapper.builder().build();
@@ -114,8 +160,8 @@ class ReleaseTransitionIT {
             var stoppedBuilder = new ProcessBuilder(stoppedCommand).directory(ROOT.toFile()).redirectErrorStream(true)
                 .redirectOutput(run.folder.resolve("denied-stop.log").toFile());
             stoppedBuilder.environment().putAll(run.environment);
-            var failedStop = stoppedBuilder.start();
-            assertThat(failedStop.waitFor(30, TimeUnit.SECONDS)).isTrue();
+            var failedStop = stoppedBuilder.start(); run.children.add(failedStop);
+            assertThat(completed(failedStop, 30)).isTrue();
             assertThat(failedStop.exitValue()).isEqualTo(17);
             assertThat(db.admin.queryForObject("SELECT v1_retired FROM api_version.state", Boolean.class)).isFalse();
             // Eine fremde, nicht zugeordnete Laufzeitverbindung reicht zum sicheren Abbruch.
@@ -192,8 +238,8 @@ class ReleaseTransitionIT {
             var direct = new ProcessBuilder("python3", ROOT.resolve("scripts/check-rollback-release.py").toString(), "--release", old.toString(),
                 "--tool-release", RELEASE.toString(), "--state-dir", run.folder.toString(), "--port", Integer.toString(run.port)).redirectErrorStream(true).redirectOutput(directLog.toFile());
             direct.environment().putAll(run.environment);
-            var rejected = direct.start();
-            assertThat(rejected.waitFor(30, TimeUnit.SECONDS)).isTrue();
+            var rejected = direct.start(); run.children.add(rejected);
+            assertThat(completed(rejected, 30)).isTrue();
             assertThat(rejected.exitValue()).isNotZero();
             assertThat(Files.readString(directLog)).contains("Altprüfung ohne eindeutigen ungenutzten Versionszustand");
             assertThat(db.admin.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='tnbp_runtime'", Integer.class)).isZero();
@@ -329,7 +375,7 @@ class ReleaseTransitionIT {
                     "--tool-release",RELEASE.toString(),"--state-dir",run.folder.resolve("other").toString(),"--port",Integer.toString(run.port))
                     .redirectErrorStream(true).redirectOutput(directLog.toFile());
                 direct.environment().putAll(run.environment);
-                var denied=direct.start();assertThat(denied.waitFor(30,TimeUnit.SECONDS)).isTrue();
+                var denied=direct.start(); run.children.add(denied);assertThat(completed(denied, 30)).isTrue();
                 assertThat(denied.exitValue()).isNotZero();assertThat(Files.readString(directLog)).contains("DB-Lebenszyklus ist noch aktiv");
 
                 assertThat(db.admin.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='tnbp_runtime'", Integer.class)).isZero();
@@ -596,12 +642,12 @@ class ReleaseTransitionIT {
             Path log=run.folder.resolve("marker-race.log");
             var builder=new ProcessBuilder(arguments).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
             builder.environment().putAll(command.environment());
-            var checking=builder.start();
+            var checking=builder.start(); run.children.add(checking);
             await(() -> Files.exists(run.folder.resolve("cert-first-read")));
             db.runtime.execute("SELECT api_version.mark_usage('signed-progress')");
             assertThat(db.admin.queryForObject("SELECT bool_and(rolcanlogin) FROM pg_roles WHERE rolname IN ('tnbp_runtime','tnbp_migrator')",Boolean.class)).isTrue();
             Files.createFile(run.folder.resolve("cert-continue"));
-            assertThat(checking.waitFor(90,TimeUnit.SECONDS)).isTrue();
+            assertThat(completed(checking, 90)).isTrue();
             assertThat(checking.exitValue()).as(Files.readString(log)).isNotZero();
             assertThat(Files.readString(log)).contains("Altstart nach technischer Nutzung");
             assertThat(Files.exists(normal.resolve("instance.json"))).isFalse();assertThat(Files.exists(normal.resolve("rollback.json"))).isFalse();
@@ -756,8 +802,8 @@ class ReleaseTransitionIT {
                 var command=run.command("certify-rollback",oldRelease(run),"--check-port",Integer.toString(run.port));
                 command.environment().remove("no_proxy");command.environment().remove("NO_PROXY");
                 for(String name:List.of("http_proxy","HTTP_PROXY","all_proxy","ALL_PROXY")) command.environment().put(name,"http://127.0.0.1:"+proxy.getAddress().getPort());
-                Path log=run.folder.resolve("proxy-free-certification.log");var child=command.redirectOutput(log.toFile()).start();
-                assertThat(child.waitFor(120,TimeUnit.SECONDS)).isTrue();assertThat(child.exitValue()).as(Files.readString(log)).isZero();
+                Path log=run.folder.resolve("proxy-free-certification.log");var child=command.redirectOutput(log.toFile()).start(); run.children.add(child);
+                assertThat(completed(child, 120)).isTrue();assertThat(child.exitValue()).as(Files.readString(log)).isZero();
                 assertThat(requests.get()).isZero();assertThat(Files.exists(run.folder.resolve("rollback.json"))).isTrue();
             } finally {proxy.stop(0);}
         }
@@ -817,8 +863,8 @@ class ReleaseTransitionIT {
         var build = new ProcessBuilder("bash", ROOT.resolve("scripts/build-reference-release.sh").toString()).directory(ROOT.toFile());
         build.environment().put("MAVEN_REPO_LOCAL", System.getProperty("maven.repo.local", Path.of(System.getProperty("user.home"), ".m2/repository").toString()));
         var buildLog = Files.createTempFile(run.folder, "reference-", ".log");
-        var builder = build.redirectErrorStream(true).redirectOutput(buildLog.toFile()).start();
-        assertThat(builder.waitFor(120, TimeUnit.SECONDS)).isTrue();
+        var builder = build.redirectErrorStream(true).redirectOutput(buildLog.toFile()).start(); run.children.add(builder);
+        assertThat(completed(builder, 120)).as(Files.readString(buildLog)).isTrue();
         assertThat(builder.exitValue()).as(Files.readString(buildLog)).isZero();
         return Path.of(Files.readAllLines(buildLog).getLast());
     }
@@ -838,9 +884,11 @@ class ReleaseTransitionIT {
         final String origin;
         final Map<String, String> environment = new HashMap<>();
         Process process;
+        final List<Process> children = new ArrayList<>();
         Path log;
         Running(VersionDatabase db, boolean hooks) throws Exception {
             this.db = db;
+            CASE_FOLDERS.get().add(folder);
             try (var socket = new java.net.ServerSocket(0)) { port = socket.getLocalPort(); }
             origin = "http://127.0.0.1:" + port;
             harness = hooks ? instrument() : RELEASE;
@@ -900,8 +948,8 @@ class ReleaseTransitionIT {
             var arguments=new ArrayList<>(List.of("python3","-c",script));arguments.addAll(normal.command().subList(1,normal.command().size()));
             Path log=Files.createTempFile(folder,"driver-",".log");
             var builder=new ProcessBuilder(arguments).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());builder.environment().putAll(normal.environment());
-            var child=builder.start();
-            if(!child.waitFor(120,TimeUnit.SECONDS)){child.destroyForcibly();throw new IllegalStateException(Files.readString(log));}
+            var child=builder.start(); children.add(child);
+            if(!completed(child,120)){throw new IllegalStateException(Files.readString(log));}
             return new Result(child.exitValue(),Files.readString(log));
         }
         ProcessBuilder command(String action, Path release, String... extra) {
@@ -933,22 +981,33 @@ class ReleaseTransitionIT {
         String readLog() { try { return Files.readString(log); } catch (Exception failure) { throw new IllegalStateException(failure); } }
         Result guard(String action, Path release, String... extra) throws Exception {
             Path output = Files.createTempFile(folder, "guard-", ".log");
-            var child = command(action, release, extra).redirectOutput(output.toFile()).start();
-            if (!child.waitFor(120, TimeUnit.SECONDS)) { child.destroyForcibly(); throw new IllegalStateException("Guard hängt: " + Files.readString(output)); }
+            var child = command(action, release, extra).redirectOutput(output.toFile()).start(); children.add(child);
+            if (!completed(child,120)) { throw new IllegalStateException("Guard hängt: " + Files.readString(output)); }
             return new Result(child.exitValue(), Files.readString(output));
         }
         void finish() throws Exception {
             if (process != null && process.isAlive()) process.destroy();
-            if (process != null && !process.waitFor(20, TimeUnit.SECONDS)) { process.destroyForcibly(); throw new IllegalStateException(readLog()); }
+            if (process != null && !completed(process,20)) { throw new IllegalStateException(readLog()); }
             process = null;
         }
         @Override public void close() throws Exception {
-            try { finish(); }
-            finally {
-                // Ausschließlich Testfixture: die nächste isolierte DB benutzt
-                // dieselben synthetischen Clusterrollen.
-                db.admin.execute("ALTER ROLE tnbp_runtime LOGIN; ALTER ROLE tnbp_migrator LOGIN");
+            Exception failure = null;
+            try {
+                finish();
+            } catch (Exception cleanup) { failure = cleanup; }
+            try { terminateChildren(children); }
+            catch (Exception cleanup) {
+                if (failure == null) failure = cleanup;
+                else if (failure != cleanup) failure.addSuppressed(cleanup);
             }
+            // Ausschließlich Testfixture: die nächste isolierte DB benutzt
+            // dieselben synthetischen Clusterrollen.
+            try { db.admin.execute("ALTER ROLE tnbp_runtime LOGIN; ALTER ROLE tnbp_migrator LOGIN"); }
+            catch (Exception cleanup) {
+                if (failure == null) failure = cleanup;
+                else if (failure != cleanup) failure.addSuppressed(cleanup);
+            }
+            if (failure != null) throw failure;
         }
     }
 

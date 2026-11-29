@@ -1,0 +1,102 @@
+{
+  "command": [
+    "./backend/mvnw",
+    "-B",
+    "-f",
+    "backend/pom.xml",
+    "verify",
+    "-Dtest=ReleaseTransitionIT",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "-Dit.test=ReleaseTransitionIT,AdministrativeSerializationIT"
+  ],
+  "extraSurefireInvocations": 59,
+  "failsafeInvocations": 79,
+  "instrumented": true,
+  "performance_baseline": false,
+  "trace_sha256": "ccc9888873f10f06d8aafa177669f3243a1adf6dee0d89eabe8fb07440261a8c",
+  "trace_bytes": 34127374,
+  "categories": {
+    "api_jvm": {
+      "starts": 104,
+      "completed": 104,
+      "sum_inclusive_seconds": 701.0724868774414,
+      "median_inclusive_seconds": 6.5087281465530396,
+      "max_inclusive_seconds": 44.9485399723053
+    },
+    "guard_or_driver_process": {
+      "starts": 327,
+      "completed": 327,
+      "sum_inclusive_seconds": 2053.386222600937,
+      "median_inclusive_seconds": 6.877892017364502,
+      "max_inclusive_seconds": 48.27343487739563
+    },
+    "java_version_probe": {
+      "starts": 40,
+      "completed": 40,
+      "sum_inclusive_seconds": 1.5059282779693604,
+      "median_inclusive_seconds": 0.03666102886199951,
+      "max_inclusive_seconds": 0.05173206329345703
+    },
+    "jdbc_source_jvm": {
+      "starts": 290,
+      "completed": 290,
+      "sum_inclusive_seconds": 1088.480636358261,
+      "median_inclusive_seconds": 1.2955769300460815,
+      "max_inclusive_seconds": 47.64913892745972
+    },
+    "migration_jvm": {
+      "starts": 100,
+      "completed": 100,
+      "sum_inclusive_seconds": 122.23096680641174,
+      "median_inclusive_seconds": 1.190280556678772,
+      "max_inclusive_seconds": 3.3008599281311035
+    },
+    "reference_clean_build": {
+      "starts": 40,
+      "completed": 40,
+      "sum_inclusive_seconds": 372.06877517700195,
+      "median_inclusive_seconds": 9.318231582641602,
+      "max_inclusive_seconds": 10.03896689414978
+    },
+    "test_runner_jvm": {
+      "starts": 1,
+      "completed": 1,
+      "sum_inclusive_seconds": 1613.443274974823,
+      "median_inclusive_seconds": 1613.443274974823,
+      "max_inclusive_seconds": 1613.443274974823
+    }
+  },
+  "jdbc_source_modes": {
+    "guard_session": 287,
+    "direct_sql_probe": 3
+  },
+  "profile_scope": "Failsafe process pair only, bounded by final test-runner JVM lifetime",
+  "failsafe_runner_interval": {
+    "pid": 870430,
+    "category": "test_runner_jvm",
+    "start": 1794761805.634754,
+    "end": 1794763419.078029,
+    "inclusive_seconds": 1613.443274974823
+  },
+  "extra_surefire_runner_intervals": [
+    {
+      "pid": 841654,
+      "category": "test_runner_jvm",
+      "start": 1794760554.026163,
+      "end": 1794761804.43106,
+      "inclusive_seconds": 1250.4048969745636
+    }
+  ],
+  "wait_syscalls": {
+    "calls": 25199,
+    "completed_blocking_intervals": 2012,
+    "sum_inclusive_seconds": 2991.610469341278,
+    "warning": "Overlapping waits, child lifetimes and setup are inclusive; never add these to derive total time."
+  },
+  "limitations": [
+    "The profiling command also selected ReleaseTransitionIT in Surefire; its separate runner window is excluded from category costs/counts.",
+    "JDBC JVM lifetime includes connection/lock holding and SQL, not isolated compilation cost.",
+    "strace overhead makes this run unsuitable as a performance baseline.",
+    "exec arguments are truncated by strace default string limit; JVM type classified by stable --class-path/-jar/migrate-only options."
+  ]
+}

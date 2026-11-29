@@ -1,0 +1,14 @@
+{
+  "before-evidence.tar.gz": {
+    "bytes": 3306886,
+    "sha256": "c44c2ef07b2ec2f1e1c6a708490047af401c499287bb830aa9ce69b05d39b9d1",
+    "members": 8,
+    "payload_bytes": 34905242
+  },
+  "verification-evidence.tar.gz": {
+    "bytes": 1557331,
+    "sha256": "e919188d84dffe57b4e71f758fb7da9c1996004f36223113d7cfa1100b8805ae",
+    "members": 218,
+    "payload_bytes": 24550331
+  }
+}

@@ -168530,7 +168530,7 @@
       "scripts/tests/test_test_baseline.py": "d25b58087b558504af3341acfd6d1d8a75dd85b28e7eaade222d08f3339c1a84",
       "scripts/test-baseline.py": "26816d2cc899b53dd36bd7d28304b1ff008322466522c43e3af8d273eb235de2",
       "backend/pom.xml": "05b46693d31d1cc28d184b58cf9884b12bbb48f623f1ebaed21ba09e7c44f65f",
-      ".github/workflows/ci.yml": "5586e47b6e6b5e2298becd2ceeb7bde8b6686cebfc3d862c632ed25934a20429",
+      ".github/workflows/ci.yml": "3f1c1e786944179bd53e41e6fde2c68a4324b58d885fcd8bb68388ab2f73b05c",
       "backend/src/test/java/de/linus/tnbp/versions/ReleaseTransitionIT.java": "70b16503fec322cc636fa2f0acbaa8065ee94e2c30e12a49a01c36ba35f510a9",
       "backend/src/test/java/de/linus/tnbp/versions/AdministrativeSerializationIT.java": "6b16e2b4c0e3a264c6aa10234f19656f4e40eb7f5c07384f954518a90467e33d",
       "backend/src/test/java/de/linus/tnbp/versions/ReleaseFixtureCleanupIT.java": "1a55c7abd94bab266aeb9718c674e1805d3320db75c27dba671c53fd792437a5",

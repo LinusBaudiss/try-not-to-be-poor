@@ -23,7 +23,7 @@ if [ ! -x "$OASDIFF" ]; then
     *) echo 'Für die Vertragsprüfung wird Linux x86_64 benötigt (wie in CI).' >&2; exit 1 ;;
   esac
   ARCHIVE="$CACHE_DIR/oasdiff-1.30.0.tar.gz"
-  curl --fail --silent --show-error --location \
+  curl --fail --silent --show-error --location --retry 4 --retry-max-time 90 --max-time 30 \
     https://github.com/oasdiff/oasdiff/releases/download/v1.30.0/oasdiff_1.30.0_linux_amd64.tar.gz --output "$ARCHIVE"
   printf '%s  %s\n' bfa353e7c699dd201d52dd42839330a0d4ba0429767c8ec9fc0e5fdc650b8060 "$ARCHIVE" | sha256sum --check --status
   EXTRACT_DIR=$(mktemp -d)

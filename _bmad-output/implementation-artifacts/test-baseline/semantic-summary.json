@@ -45,7 +45,7 @@
       "scripts/release_artifacts.py": "cb1068307b05a7ed954f5c2792ba28c62e3ab65cfd324df9fb8f45e0b624c286",
       "scripts/api-release.py": "29da549bd642c9735e257653577f49890a80f042803f48cd7099c6dabab5000d",
       "scripts/ApiReleaseDatabase.java": "0a2c0af4697f4f17c4fd48de032ea9e293d924d18a18d8ddde3dd57282a70228",
-      "scripts/tests/test_reference_release.py": "1b592fa7daa4a36437f7abb6d1c5d2ceaafc51439df98a1bab59c191e96aadd1",
+      "scripts/tests/test_reference_release.py": "2bfb2aaeb91b3cd9682cf766ec45b24b2ad529c0406aaa1a752a57dfbcbdf2f4",
       "scripts/tests/test_release_artifacts.py": "9b9d587cb411338405a4fa71318fcdeea0a0799f1a484e2cbf03f05928fb3ce0",
       "scripts/tests/test_test_baseline.py": "d25b58087b558504af3341acfd6d1d8a75dd85b28e7eaade222d08f3339c1a84",
       "scripts/test-baseline.py": "26816d2cc899b53dd36bd7d28304b1ff008322466522c43e3af8d273eb235de2",

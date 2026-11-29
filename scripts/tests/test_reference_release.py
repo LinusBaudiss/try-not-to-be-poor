@@ -339,7 +339,7 @@ else: raise SystemExit(9)
             environment = {'MAVEN_USER_HOME': wrapper_home, 'MAVEN_ARGS': '-s '+str(settings)+' -t '+str(toolchains),
                            'MAVEN_OPTS': '-Duser.home='+str(user_home)}
             with patch.dict(os.environ, environment):
-                command = [str(wrapper), '-B', '-f', str(pom)]
+                command = [str(wrapper), '-B', '--offline', '-f', str(pom)]
                 first = artifacts.maven_context(command, folder)
                 self.assertEqual(first['repository'], str(repository))
                 self.assertEqual(first['configuration']['user-settings']['path'], str(settings))

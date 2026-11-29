@@ -5,7 +5,7 @@ CACHE_DIR="$PROJECT_ROOT/.cache/tools"
 GENERATOR_JAR="$CACHE_DIR/openapi-generator-cli-7.26.0.jar"
 mkdir -p "$CACHE_DIR"
 if [ ! -f "$GENERATOR_JAR" ]; then
-  curl --fail --silent --show-error --location \
+  curl --fail --silent --show-error --location --retry 4 --retry-max-time 90 --max-time 30 \
     https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.26.0/openapi-generator-cli-7.26.0.jar \
     --output "$GENERATOR_JAR.tmp"
   mv "$GENERATOR_JAR.tmp" "$GENERATOR_JAR"
